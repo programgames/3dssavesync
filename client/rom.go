@@ -108,6 +108,32 @@ func isArchive(j *Game) bool {
 	return strings.HasPrefix(j.Key, "3DSA-") || strings.HasPrefix(j.Key, "3DSX-")
 }
 
+// romFolders splits a "roms" setting into its folders, separated by ";" on every OS (a Windows path has ":"), for
+// example the Game Boy and Game Boy Color folders of one System.
+func romFolders(s string) (folders []string) {
+	for _, f := range strings.Split(s, ";") {
+		if f = strings.TrimSpace(f); f != "" {
+			folders = append(folders, f)
+		}
+	}
+	return folders
+}
+
+// keptGame returns, among the ROMs of one Key, the ROM remembered in roms.json (already synced on this PC, ADR 0014),
+// so an original ROM next to its modified copy doesn't block the copy. nil: none of them is remembered.
+func keptGame(l []*Game, roms map[*Game]string, kept string) *Game {
+	a, err := os.Stat(kept)
+	if err != nil {
+		return nil
+	}
+	for _, j := range l {
+		if b, err := os.Stat(roms[j]); err == nil && os.SameFile(a, b) {
+			return j
+		}
+	}
+	return nil
+}
+
 // Rom is what a ROM tells: its System and Key, and the possible save names.
 // Empty System = unknown extension; empty Key = out of scope (homebrew, ignored 3DS game).
 // Name: the ROM or the zip (mGBA, RetroArch); Internal: the file inside the zip (melonDS), "" outside a zip.

@@ -1149,6 +1149,51 @@ func TestSyncAll(t *testing.T) {
 	}
 }
 
+// TestSyncAllFolders: several games folders for one System (GB games in two folders), and two ROMs with one Key (an
+// original next to a modified copy): the ROM already synced on this PC (roms.json) syncs, the other is skipped.
+func TestSyncAllFolders(t *testing.T) {
+	tmp = t.TempDir()
+	fakeHome(t)
+	startTestServer(t)
+	reset()
+	saves, gb := filepath.Join(tmp, "saves"), filepath.Join(tmp, "gb")
+	both := filepath.Join(tmp, "romsgb") + "; " + filepath.Join(tmp, "romsgbc")
+	config := writeConfig(t, filepath.Join(tmp, "cfg", "config.json"), Config{
+		URL: url, Token: "jeton-test", Copies: filepath.Join(tmp, "copies"),
+		Emulators: map[string]*Emulator{
+			"melonds": {Exe: "inutilise.exe", Roms: map[System]string{"DS": filepath.Join(tmp, "roms")}, Saves: map[System]string{"DS": saves}},
+			"mgba":    {Exe: "inutilise.exe", Roms: map[System]string{"GB": both}, Saves: map[System]string{"GB": gb}},
+		},
+	})
+	write(t, filepath.Join(tmp, "romsgb", "Pokemon Rouge.gb"), gbHeader("POKEMON RED", 0x7AFC))
+	write(t, filepath.Join(tmp, "romsgbc", "Pokemon Cristal.gbc"), gbHeader("PM_CRYSTAL", 0xF2E2))
+	write(t, filepath.Join(gb, "Pokemon Rouge.sav"), random(0x8000, 1))
+	write(t, filepath.Join(gb, "Pokemon Cristal.sav"), random(0x8000, 2))
+	romDS(t, "Pokemon Blanche 2", "IRDF")
+	copyROM := romDS(t, "Pokemon Blanche 2 (BGM x1)", "IRDF")
+	write(t, filepath.Join(saves, "Pokemon Blanche 2.sav"), random(0x8000, 3))
+	write(t, filepath.Join(saves, "Pokemon Blanche 2 (BGM x1).sav"), random(0x8000, 4))
+
+	text := syncAll(config)
+	if !strings.Contains(text, "Envoyées : 2 ·") || !strings.Contains(text, "contiennent le même jeu") {
+		t.Errorf("sans ROM gardée : %q", text)
+	}
+	if !bytes.Equal(current("GB-POKEMON_RED-7AFC"), random(0x8000, 1)) || !bytes.Equal(current("GB-PM_CRYSTAL-F2E2"), random(0x8000, 2)) {
+		t.Error("les jeux GB des deux dossiers doivent partir sur le serveur")
+	}
+	if len(history("IRDF")) != 0 {
+		t.Error("deux ROM pour IRDF, aucune gardée : rien ne doit partir")
+	}
+
+	writeJSON(filepath.Join(tmp, "cfg", "roms.json"), map[string]string{"IRDF": copyROM}, true)
+	if text := syncAll(config); !strings.Contains(text, "Envoyées : 1 ·") || strings.Contains(text, "contiennent le même jeu") {
+		t.Errorf("avec la ROM gardée : %q", text)
+	}
+	if !bytes.Equal(current("IRDF"), random(0x8000, 4)) {
+		t.Error("la Sauvegarde de la ROM gardée (BGM x1) doit partir, pas celle de l'originale")
+	}
+}
+
 // TestServerChange: the fingerprint of the server next to the Bases (ADR 0032).
 func TestServerChange(t *testing.T) {
 	tmp = t.TempDir()

@@ -579,36 +579,49 @@ func (c *Client) gamesOf(e *Emulator, p Profile) (games []*Game, refusal, noRoms
 			games = append(games, c.games3DS(e.dir(p, system, ""), e.Roms[system])...)
 			continue
 		}
-		root := e.Roms[system]
-		if root == "" {
+		folders := romFolders(e.Roms[system])
+		if len(folders) == 0 {
 			c.log("pas de dossier roms pour " + string(system) + " : ses jeux ne sont pas synchronisés")
 			noRoms = append(noRoms, string(system))
 			continue
 		}
-		filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-			if err != nil || d.IsDir() {
-				return nil
-			}
-			r, err := readRom(path)
-			sys, name := r.System, r.Name
-			if err != nil || sys != system {
-				return nil
-			}
-			if key, err := c.cfg.aliasKey(sys, name, r.Key); err != nil {
-				refusal = append(refusal, err.Error())
-			} else if key != "" {
-				if p.InternalName && r.Internal != "" {
-					name = r.Internal
+		for _, root := range folders {
+			filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+				if err != nil || d.IsDir() {
+					return nil
 				}
-				core := library(e.Cores[sys])
-				byKey[key] = append(byKey[key], &Game{sys, key, name, savePath(e.dir(p, sys, path), sys, key, name, p.Ext), core, c.cfg.mbc2Size(c.name, core)})
-				roms[byKey[key][len(byKey[key])-1]] = path
-			}
-			return nil
-		})
+				r, err := readRom(path)
+				sys, name := r.System, r.Name
+				if err != nil || sys != system {
+					return nil
+				}
+				if key, err := c.cfg.aliasKey(sys, name, r.Key); err != nil {
+					refusal = append(refusal, err.Error())
+				} else if key != "" {
+					if p.InternalName && r.Internal != "" {
+						name = r.Internal
+					}
+					core := library(e.Cores[sys])
+					byKey[key] = append(byKey[key], &Game{sys, key, name, savePath(e.dir(p, sys, path), sys, key, name, p.Ext), core, c.cfg.mbc2Size(c.name, core)})
+					roms[byKey[key][len(byKey[key])-1]] = path
+				}
+				return nil
+			})
+		}
 	}
-	// Several ROMs for one Key, or for one save file (shared save folder and same name in two subfolders):
-	// none is synced, like the Duplicate on the 3DS (ADR 0005, 0014, 0015).
+	// Several ROMs for one Key: the one remembered in roms.json syncs, the others are skipped (an original next to its
+	// modified copy). No remembered ROM among them, or several ROMs for one save file (shared save folder and same
+	// name in two subfolders): none is synced, like the Duplicate on the 3DS (ADR 0005, 0014, 0015).
+	kept, _ := c.keptRoms()
+	for key, l := range byKey {
+		if len(l) < 2 {
+			continue
+		}
+		if j := keptGame(l, roms, kept[key]); j != nil {
+			c.log(fmt.Sprintf("plusieurs ROM pour %s : %s retenue (déjà synchronisée), les autres ignorées", key, roms[j]))
+			byKey[key] = []*Game{j}
+		}
+	}
 	byFile := map[string]int{}
 	for _, l := range byKey {
 		for _, j := range l {

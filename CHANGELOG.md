@@ -4,6 +4,14 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **PC: several games folders for one console.** In Emulators, the games folder now accepts several folders separated by a semicolon, for example `D:\Roms\gb;D:\Roms\gbc`. Game Boy games in one folder and Game Boy Color games in another now both sync with "Sync all" and the automatic sync.
+
+### Changed
+
+- **PC: an original ROM next to its modified copy no longer blocks "Sync all".** When two ROMs of the games folders contain the same game, the one already synced on this PC (the one you start from your frontend) syncs, and the other is skipped. Before, neither synced. If none of them was synced yet, nothing changes: neither syncs, and the message asks you to keep one.
+
 ## [3.13.2] - 2026-11-19
 
 ### Fixed

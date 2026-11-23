@@ -695,7 +695,7 @@ func addEmulator(q *Questions, cfg *Config, t Found, replace bool) {
 			e.Saves[s] = r
 		}
 		if s != "3DS" {
-			if r := q.text(fmt.Sprintf(tr("Dossier des ROM %s, pour la commande launch (Entrée pour passer)", "%s ROM folder, for the launch command (Enter to skip)"), s), e.Roms[s]); r != "" {
+			if r := q.text(fmt.Sprintf(tr("Dossier des ROM %s, pour la commande launch (plusieurs dossiers : séparez-les par un point-virgule. Entrée pour passer)", "%s ROM folder, for the launch command (several folders: separate them with a semicolon. Enter to skip)"), s), e.Roms[s]); r != "" {
 				if e.Roms == nil {
 					e.Roms = map[System]string{}
 				}

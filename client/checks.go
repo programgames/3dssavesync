@@ -153,14 +153,20 @@ func emulatorChecks(cfg *Config) []Check {
 			}
 			// The games folder: only the automatic sync and Sync all need it (a frontend gives the ROM at each start),
 			// so a folder not set is not a warning.
-			switch r := e.Roms[s]; {
+			folders, missing := romFolders(e.Roms[s]), []string(nil)
+			for _, f := range folders {
+				if !exists(f) {
+					missing = append(missing, f)
+				}
+			}
+			switch {
 			case s == "3DS":
-			case r == "":
+			case len(folders) == 0:
 				add(true, "emulateurs", tr("%s %s : pas de dossier de jeux. Les jeux lancés depuis votre frontend se synchronisent quand même. Pour les inclure dans la synchro automatique et « Tout synchroniser », indiquez ce dossier dans Émulateurs, bouton « Régler ».",
 					"%s %s: no games folder. Games you start from your frontend still sync. To include them in automatic sync and \"Sync all\", set this folder in Emulators with the \"Configure\" button."), n, s)
-			case !exists(r):
+			case len(missing) > 0:
 				add(false, "emulateurs", tr("%s %s : dossier de jeux introuvable (%s). Indiquez le bon dossier dans Émulateurs, bouton « Régler ».",
-					"%s %s: games folder not found (%s). Set the right folder in Emulators with the \"Configure\" button."), n, s, r)
+					"%s %s: games folder not found (%s). Set the right folder in Emulators with the \"Configure\" button."), n, s, strings.Join(missing, ", "))
 			}
 		}
 	}
