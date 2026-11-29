@@ -353,7 +353,7 @@ Turn on the Wi-Fi switch of the 3DS, and check its connection in the System Sett
 
 ### Token refused
 
-> Token refused: copy the exact server token (SELECT). *(Jeton refusé : copiez le jeton exact du serveur (SELECT).)*
+> Token refused: on the PC, prepare the SD card again, or copy the token from its settings (SELECT). *(Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT).)*
 
 Copy the token from the PC settings page (box "To enter on the 3DS"), or prepare the SD card again. Check that it has no space.
 
@@ -396,13 +396,13 @@ Do what the message says.
 
 ### Server not read
 
-> Cannot read the server. … — games show **Unknown**, and the bottom line of the top screen shows "not read" in red.
+> Cannot read the server. … — games show **Unknown**, and the bottom line of the top screen shows "unavailable" in red.
 
 The list shows your games, but their state is unknown. **A** and **START** do nothing until the server is read. Fix the reason given in the message, then press **Y**.
 
 ### First start: enter the server and the token
 
-> Welcome! Enter the server and the token first. *(Bienvenue ! Entrez d'abord le serveur et le jeton.)*
+> Welcome! On the PC, the "Prepare the 3DS SD card" button fills in the server and the token. You can also enter them here. … *(Bienvenue ! Sur le PC, le bouton « Préparer la carte SD de la 3DS » remplit le serveur et le jeton. Vous pouvez aussi les entrer ici. …)*
 
 The 3DS SD card has no `config.ini`. Prepare the SD card from the PC settings page, or enter **Server** and **Token** on this screen (lines marked **Required**). **B** (**Test and continue**) tests the connection first; after a failure, **B** (**Continue anyway**) opens the list without a working server.
 

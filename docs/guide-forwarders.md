@@ -73,7 +73,7 @@ In 3dssavesync, on a GB or GBA game, **X** moves the save from one side to the o
 - forwarder → ROM: the forwarder `.sav` replaces the one next to the ROM, then it is removed from `mGBA/forwarders` (open_agb_firm or TWiLight Menu++ read it next);
 - ROM → forwarder: the `.sav` next to the ROM is copied to `mGBA/forwarders`.
 
-The game details show the active side ("Played with": mGBA forwarder, open_agb_firm or TWiLight Menu++). Press X **before** you start the other program.
+The game details show the active side: "HOME Menu icon" (the mGBA forwarder) or "ROM list" (open_agb_firm or TWiLight Menu++). **X** (**How you start it**) asks how you start the game and switches. Press X **before** you start the game the other way.
 
 ### Limits
 

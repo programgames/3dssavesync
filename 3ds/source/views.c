@@ -215,7 +215,13 @@ u32 modal_end(const button_t *b, int n, float gap)
 
 int confirm(const char *title, const char *subtitle, const char *text, const char *warning, const char *action)
 {
-    const button_t t[2] = { { KEY_A, action, 1 }, { KEY_B, T("Annuler", "Cancel"), 1 } };
+    return confirm_choice(title, subtitle, text, warning, action, NULL);
+}
+
+int confirm_choice(const char *title, const char *subtitle, const char *text, const char *warning, const char *action, const char *other)
+{
+    button_t t[3] = { { KEY_A, action, 1 }, { KEY_X, other, 1 }, { KEY_B, T("Annuler", "Cancel"), 1 } };
+    if (!other) t[1] = t[2];
     for (;;) {
         char line[300], *tab;
         const char *s = text;
@@ -235,8 +241,9 @@ int confirm(const char *title, const char *subtitle, const char *text, const cha
             s += n + (s[n] == '\n');
         }
         if (warning) draw_band(BAR_TOP_1, warning, NULL, C_RED);
-        k = modal_end(t, 2, 18);
+        k = modal_end(t, other ? 3 : 2, other ? 0 : 18); /* three buttons: spread over the row */
         if (k & KEY_A) return 1;
+        if (other && k & KEY_X) return 2;
         if (k & KEY_B) return 0;
     }
 }

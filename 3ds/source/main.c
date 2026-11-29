@@ -211,6 +211,13 @@ static int vc(const game_t *j) { return j->system == SYS_GB && j->title; }
  * The extra data of 3DS games too, Key 3DSX- (ADR 0031), Pokémon included. */
 static int whole_archive(const game_t *j) { return j->system == SYS_3DS && (j->extdata || !pokemon_3ds(j->title)); }
 
+/* The save and the extra data of one 3DS game (ADR 0031): a game may compare them, so they come back from the same time. */
+static int same_game(const game_t *a, const game_t *b)
+{
+    if (a == b || a->system != SYS_3DS || b->system != SYS_3DS) return 0;
+    return a->extdata ? !b->extdata && b->save_extdata == a->extdata : b->extdata && b->extdata == a->save_extdata;
+}
+
 /* Name of the Game's Base in base.ini. A Virtual Console game is a Local save of its own next to a ROM or forwarder
  * with the same Key (ADR 0025): each has its Base, and the server links them like two devices. "VC-" + title ID: never
  * a Key (they start with DS-, GB-, GBA-, 3DS-). */
@@ -1186,17 +1193,29 @@ static void local_text(const game_t *j, char *out, size_t n)
     } else snprintf(out, n, "%s", T("Présente, date inconnue", "Found, date unknown"));
 }
 
-/* Server version: when, then from which device. */
+/* Device of a Version (X-Client), as the user names it. */
+static const char *client_label(const char *c)
+{
+    if (!strcmp(c, "3ds")) return "3DS";
+    if (!strcmp(c, "pc")) return "PC";
+    if (!strcmp(c, "android")) return "Android";
+    if (!strcmp(c, "restauration")) return T("Restauration", "Restore");
+    return c[0] ? c : "?";
+}
+
+/* Server version: when, then which device sent it ("envoyée par PC"; a Restore: "restaurée"). */
 static void server_text(const game_t *j, char *out, size_t n)
 {
-    char age[24];
+    char age[24], who[48];
     if (!j->has_server) {
-        snprintf(out, n, "%s", server_read ? T("Aucune version", "No version") : T("Non lu", "Not read"));
+        snprintf(out, n, "%s", server_read ? T("Aucune version", "No version") : T("Indisponible", "Unavailable"));
         return;
     }
     format_age(j->age, english, 1, age, sizeof age);
-    if (age[0]) snprintf(out, n, T("%s \xC2\xB7 depuis %s", "%s \xC2\xB7 from %s"), age, j->client[0] ? j->client : "?");
-    else snprintf(out, n, T("Depuis %s", "From %s"), j->client[0] ? j->client : "?");
+    if (!strcmp(j->client, "restauration")) snprintf(who, sizeof who, "%s", T("restaurée", "restored"));
+    else snprintf(who, sizeof who, T("envoyée par %s", "from %s"), client_label(j->client));
+    if (age[0]) snprintf(out, n, "%s \xC2\xB7 %s", age, who);
+    else snprintf(out, n, "%c%s", who[0] - 'a' + 'A', who + 1); /* "Envoyée par PC": who starts with an ASCII letter */
 }
 
 /* Play time of the server version, only for a Pokémon game (known on the 3DS, or no save there yet). Read once per
@@ -1372,7 +1391,7 @@ static void draw_list_top(void)
     if (!shown_count) {
         if (!loaded) snprintf(empty, sizeof empty, "%s", T("Lecture en cours…", "Reading…"));
         else if (!visible_count) snprintf(empty, sizeof empty, "%s", server_read ? T("Aucun jeu à afficher.", "No game to show.")
-                                                                      : T("Serveur non lu, et aucune sauvegarde sur la 3DS.", "Server not read, and no save on the 3DS."));
+                                                                      : T("Serveur indisponible, et aucune sauvegarde sur la 3DS.", "Server unavailable, and no save on the 3DS."));
         else if (query[0]) snprintf(empty, sizeof empty, T("Aucun jeu ne correspond à « %s ».%s", "No game matches \"%s\".%s"), query,
                                     tab_counts[TAB_ALL] ? T(" Changez d'onglet avec \xEE\x80\x84 et \xEE\x80\x85.", " Switch tabs with \xEE\x80\x84 and \xEE\x80\x85.") : "");
         else snprintf(empty, sizeof empty, "%s", tab == TAB_TODO ? T("Rien à faire pour le moment.", "Nothing to do right now.")
@@ -1402,7 +1421,7 @@ static void draw_list_top(void)
         format_age((long)((osGetTime() - read_time) / 1000), english, 0, age, sizeof age);
         snprintf(footer, sizeof footer, T("Serveur %.*s \xC2\xB7 lu %s", "Server %.*s \xC2\xB7 read %s"), (int)strcspn(host, "/"), host, age);
     } else {
-        snprintf(footer, sizeof footer, T("Serveur %.*s \xC2\xB7 non lu \xC2\xB7 \xEE\x80\x83 Réessayer", "Server %.*s \xC2\xB7 not read \xC2\xB7 \xEE\x80\x83 Try again"),
+        snprintf(footer, sizeof footer, T("Serveur %.*s \xC2\xB7 indisponible \xC2\xB7 \xEE\x80\x83 Réessayer", "Server %.*s \xC2\xB7 unavailable \xC2\xB7 \xEE\x80\x83 Try again"),
                  (int)strcspn(host, "/"), host);
     }
     pos[0] = '\0';
@@ -1416,7 +1435,9 @@ static void draw_list_top(void)
 static const char *state_sentence(const game_t *j, char *t, size_t n)
 {
     switch (j->status) {
-    case STATUS_TO_UPLOAD: return T("La sauvegarde de la 3DS est plus récente. \xEE\x80\x80 l'envoie au serveur.", "The 3DS save is newer. \xEE\x80\x80 uploads it to the server.");
+    case STATUS_TO_UPLOAD:
+        if (!j->has_server) return T("Le serveur n'a pas encore cette sauvegarde. \xEE\x80\x80 l'envoie.", "The server doesn't have this save yet. \xEE\x80\x80 uploads it.");
+        return T("La sauvegarde de la 3DS est plus récente. \xEE\x80\x80 l'envoie au serveur.", "The 3DS save is newer. \xEE\x80\x80 uploads it to the server.");
     case STATUS_TO_DOWNLOAD:
         if (vc(j) && !j->has_local) return T("Ce jeu n'a pas encore de sauvegarde. \xEE\x80\x80 la crée avec la version du serveur .",
                                              "This game has no save yet. \xEE\x80\x80 creates it from the server version.");
@@ -1431,16 +1452,24 @@ static const char *state_sentence(const game_t *j, char *t, size_t n)
                               "%d ROMs hold this game. Keep one, or add the others to ROM hacks on the PC, then prepare the SD card."), j->rom_count);
         return t;
     case STATUS_NOT_SYNCED:
-        if (j->extdata) return T("Les données additionnelles de ce jeu ne peuvent pas être copiées en entier (détail ci-dessous). Elles ne sont pas synchronisées, rien n'y est modifié.",
-                                 "This game's extra data can't be copied whole (details below). It is not synced, and nothing in it is changed.");
+        if (j->extdata) {
+            int i;
+            for (i = 0; i < game_count && !same_game(j, &games[i]); i++);
+            snprintf(t, n, T("Ces données (photos, contenus débloqués…) ne peuvent pas être copiées en entier : elles ne sont pas synchronisées, rien n'y est modifié.%s%s%s",
+                             "This data (photos, unlocked content…) can't be copied whole: it is not synced, and nothing in it is changed.%s%s%s"),
+                     i < game_count ? T(" La sauvegarde se synchronise à part, sur la ligne « ", " The save syncs on its own line, \"") : "",
+                     i < game_count ? games[i].short_name : "", i < game_count ? T(" ».", "\".") : "");
+            return t;
+        }
         if (whole_archive(j)) return T("La sauvegarde de ce jeu ne peut pas être copiée en entier (détail ci-dessous). Ce jeu n'est pas synchronisé, rien n'y est modifié.",
                                        "This game's save can't be copied whole (details below). This game is not synced, and nothing in it is changed.");
         if (!j->key[0]) return T("La ROM de ce jeu Virtual Console est illisible : sa clé est inconnue. Ce jeu n'est pas synchronisé, rien n'y est modifié.",
                                  "The ROM of this Virtual Console game can't be read: its Key is unknown. This game is not synced, and nothing in it is changed.");
         return T("Ce jeu a des points de restauration : ils pourraient ramener une ancienne partie. Il n'est pas synchronisé, rien n'y est modifié.",
                  "This game has restore points that could bring an old game back. It is not synced, and nothing in it is changed.");
-    case STATUS_OFFLINE: return T("Serveur non lu : état inconnu. \xEE\x80\x83 relit le serveur.", "Server not read: state unknown. \xEE\x80\x83 reads the server again.");
-    default: return T("La 3DS et le serveur ont la même sauvegarde.", "The 3DS and the server have the same save.");
+    case STATUS_OFFLINE: return T("Serveur indisponible : état inconnu. \xEE\x80\x83 réessaie.", "Server unavailable: state unknown. \xEE\x80\x83 tries again.");
+    default: return T("La 3DS et le serveur ont la même sauvegarde. Après avoir joué, rouvrez 3dssavesync pour l'envoyer.",
+                      "The 3DS and the server have the same save. After you play, open 3dssavesync again to upload it.");
     }
 }
 
@@ -1458,15 +1487,15 @@ static const char *system_label(const game_t *j)
 /* GB/GBA: the program that plays the ROM with its Save next to it (the other one is the mGBA forwarder). */
 static const char *rom_program(const game_t *j) { return j->system == SYS_GBA ? "open_agb_firm" : "TWiLight Menu++"; }
 
-/* "Last sync" line: which side the Base matches. */
+/* "Since last sync" line: which side changed since the Base. */
 static const char *base_label(const char *b, const game_t *j)
 {
     int local = b && !strcmp(b, j->local_hash), server = b && !strcmp(b, j->server_hash);
-    if (!b) return T("Jamais", "Never");
-    if (local && server) return T("Même version que les deux", "Same as both");
-    if (local) return T("Même version que la 3DS", "Same as the 3DS");
-    if (server) return T("Même version que le serveur", "Same as the server");
-    return T("Version différente des deux", "Differs from both");
+    if (!b) return T("Jamais synchronisé", "Never synced");
+    if (local && server) return T("Rien n'a changé", "Nothing changed");
+    if (local) return T("Le serveur a changé", "The server changed");
+    if (server) return T("La 3DS a changé", "The 3DS changed");
+    return T("Les deux ont changé", "Both changed");
 }
 
 /* What A does for the selected game. */
@@ -1499,7 +1528,8 @@ static void draw_bottom(const game_t *j)
         draw_game_icon(j);
         y += screen_lines(8, y, 0.6f, WHITE, ICON_X - 16, 2, j->short_name);
         /* System, and for GB/GBA the program whose save is synced (X changes it); title ID of a Virtual Console game. */
-        if (gb) snprintf(t, sizeof t, "%s \xC2\xB7 %s", system_label(j), forwarder(j) ? T("forwarder mGBA", "mGBA forwarder") : rom_program(j));
+        if (gb) snprintf(t, sizeof t, "%s \xC2\xB7 %s%s%s", system_label(j), forwarder(j) ? T("icône du menu HOME", "HOME Menu icon") : T("liste des ROM (", "ROM list ("),
+                         forwarder(j) ? "" : rom_program(j), forwarder(j) ? "" : ")");
         else if (vc(j)) snprintf(t, sizeof t, "GB \xC2\xB7 Virtual Console \xC2\xB7 %016llX", j->title);
         else snprintf(t, sizeof t, "%s", system_label(j));
         screen_text(8, y + 1, 0.4f, GREY_LIGHT, ICON_X - 16, t);
@@ -1514,7 +1544,7 @@ static void draw_bottom(const game_t *j)
             touch_area(x - 4, y - 4, w + 8, 24, KEY_HISTORY);
         }
         y += 19;
-        y += screen_lines(8, y, 0.42f, WHITE, TEXT_WIDTH, j->status == STATUS_DUPLICATE ? 4 : vc(j) || j->unexpected ? 3 : 2, state_sentence(j, t, sizeof t)) + 5;
+        y += screen_lines(8, y, 0.42f, WHITE, TEXT_WIDTH, j->status == STATUS_DUPLICATE || j->extdata ? 4 : vc(j) || j->unexpected ? 3 : 2, state_sentence(j, t, sizeof t)) + 5;
         if (j->status != STATUS_DUPLICATE && j->status != STATUS_NOT_SYNCED) { /* no save and no version to show */
             local_text(j, t, sizeof t);
             y = detail(y, T("Sur la 3DS", "On the 3DS"), t);
@@ -1524,7 +1554,7 @@ static void draw_bottom(const game_t *j)
                 progress_text(&j->server_progress, t, sizeof t); /* Pokémon: the play time of both, before any choice */
                 y = detail(y, "", t);
             }
-            y = detail(y, T("Dernière synchro", "Last sync"), base_label(b, j));
+            y = detail(y, T("Depuis la synchro", "Since last sync"), base_label(b, j));
         }
         /* the Key, to compare with the one the PC shows under the game name; ROM not read: the failed step */
         if (vc(j) && j->key[0]) y = detail(y, T("Clé", "Key"), j->key);
@@ -1544,7 +1574,7 @@ static void draw_bottom(const game_t *j)
         button_t game_buttons[3] = { { KEY_A, action_label(j), action }, { KEY_X, x, 1 }, { KEY_TOUCH, T("Chercher", "Search"), 1 } };
         const button_t general[4] = { { KEY_Y, T("Rafraîchir", "Refresh"), 1 }, { KEY_START, T("Tout synchro", "Sync all"), 1 },
                                         { KEY_SELECT, T("Réglages", "Settings"), 1 }, { KEY_B, query[0] ? T("Effacer", "Clear") : T("Quitter", "Quit"), 1 } };
-        if (gb) snprintf(x, sizeof x, T("Jouer avec %s", "Play with %s"), forwarder(j) ? rom_program(j) : T("le forwarder mGBA", "the mGBA forwarder"));
+        if (gb) snprintf(x, sizeof x, "%s", T("Façon de lancer", "How you start it"));
         else game_buttons[1] = game_buttons[2];
         draw_button_row(game_buttons, gb ? 3 : 2, BAR_ROW_2, 0);
         draw_button_row(general, 4, BAR_ROW_2 + BUTTON_HEIGHT, 0);
@@ -1810,7 +1840,7 @@ static const struct {
 } SETTINGS[] = {
     { "Serveur", "Server", "Adresse du serveur, par exemple https://saves.exemple.fr, ou le serveur local du PC : http://192.168.1.20:8765",
       "Server address, for example https://saves.example.com, or the PC local server: http://192.168.1.20:8765", cfg.url, sizeof cfg.url },
-    { "Jeton", "Token", "Le jeton du serveur, le même que sur le PC.", "The server token, the same as on the PC.", cfg.token, sizeof cfg.token },
+    { "Jeton", "Token", "Le mot de passe du serveur. Les réglages du PC le montrent, dans la partie Serveur.", "The server password. The PC settings show it, in the Server part.", cfg.token, sizeof cfg.token },
     { "ROM DS", "DS ROMs", "Dossier des ROM DS. TWiLight Menu++ : sdmc:/roms/nds", "DS ROM folder. TWiLight Menu++: sdmc:/roms/nds", cfg.roms, sizeof cfg.roms },
     { "Sauvegardes DS", "DS saves", "TWiLight Menu++ : sdmc:/roms/nds/saves. Vide = à côté de la ROM.", "TWiLight Menu++: sdmc:/roms/nds/saves. Empty = next to the ROM.",
       cfg.saves, sizeof cfg.saves },
@@ -2034,7 +2064,10 @@ static int settings_screen(int first)
 
         modal_begin(draw_settings_top);
         if (first) {
-            const char *b = T("Bienvenue ! Entrez d'abord le serveur et le jeton.", "Welcome! Enter the server and the token first.");
+            const char *b = T("Bienvenue ! Sur le PC, le bouton « Préparer la carte SD de la 3DS » remplit le serveur et le jeton. Vous pouvez aussi les entrer ici. "
+                                  "Ensuite, ouvrez 3dssavesync avant et après chaque partie : la 3DS ne synchronise pas seule.",
+                                  "Welcome! On the PC, the \"Prepare the 3DS SD card\" button fills in the server and the token. You can also enter them here. "
+                                  "Then open 3dssavesync before and after you play: the 3DS doesn't sync on its own.");
             float h = screen_paragraph_height(0.45f, BOTTOM_WIDTH - 24, b) + 8;
             screen_rect(0, 0, BOTTOM_WIDTH, h, CARD);
             screen_rect(0, 0, 3, h, ACCENT);
@@ -2148,44 +2181,61 @@ static result_t transfer(game_t *j, int upload)
     return awake_transfer(j, upload);
 }
 
-/* The question before a Download: both versions, and the overwrite if the 3DS has one. note: a first paragraph, or "". */
-static int ask_download(game_t *j, const char *title, const char *note)
+/* The question before a Download: both versions, and the overwrite if the 3DS has one. note: a first paragraph, or "".
+ * other: a second action on X, or NULL. 1: A, 2: X, 0: cancelled. */
+static int ask_download(game_t *j, const char *title, const char *note, const char *action, const char *other)
 {
-    char q[700], srv[200], loc[200], t[80];
+    char q[900], srv[200], loc[200], t[80];
     progress_t p;
     int has_server_progress = server_progress(j, &p);
     server_text(j, srv, sizeof srv);
     local_text(j, loc, sizeof loc);
     if (has_server_progress) progress_text(&p, t, sizeof t);
     snprintf(q, sizeof q, "%s%s\t%s%s%s\n%s\t%s", note, T("Sur le serveur", "On the server"), srv, has_server_progress ? "\n\t" : "", has_server_progress ? t : "", T("Sur la 3DS", "On the 3DS"), loc);
-    return confirm(title, j->short_name, q, j->has_local ? T("La sauvegarde de la 3DS sera remplacée, après une copie de sécurité.", "The 3DS save will be replaced, after a backup.") : NULL,
-                   T("Récupérer", "Download"));
+    return confirm_choice(title, j->short_name, q, j->has_local ? T("La sauvegarde de la 3DS sera remplacée, après une copie de sécurité.", "The 3DS save will be replaced, after a backup.") : NULL,
+                          action, other);
 }
 
-/* The save and the extra data of one 3DS game (ADR 0031): a game may compare them, so they come back from the same time. */
-static int same_game(const game_t *a, const game_t *b)
+/* The other halves of j's game that are To download (same_game; Pokémon X and Y share one extra data: two saves): their
+ * count, and their names in out ("« A » et « B »"). */
+static int other_halves(const game_t *j, char *out, size_t n)
 {
-    if (a == b || a->system != SYS_3DS || b->system != SYS_3DS) return 0;
-    return a->extdata ? !b->extdata && b->save_extdata == a->extdata : b->extdata && b->extdata == a->save_extdata;
+    int i, count = 0;
+    out[0] = '\0';
+    for (i = 0; i < game_count; i++)
+        if (same_game(j, &games[i]) && games[i].status == STATUS_TO_DOWNLOAD)
+            snprintf(out + strlen(out), n - strlen(out), T("%s« %s »", "%s\"%s\""), count++ ? T(" et ", " and ") : "", games[i].short_name);
+    return count;
 }
 
-/* After a Download of j: each other half of its game that is To download, with its own question (Pokémon X and Y share
- * one extra data: two saves). */
-static void offer_other_half(const game_t *j)
+/* Downloads the other halves of j's game that are To download. *r and *of: the result to show, replaced by the first failure. */
+static void download_other_halves(const game_t *j, result_t *r, const game_t **of)
 {
     int i;
     for (i = 0; i < game_count; i++) {
         game_t *o = &games[i];
-        result_t r;
-        if (!same_game(j, o) || o->status != STATUS_TO_DOWNLOAD ||
-            !ask_download(o, T("Récupérer aussi la version du serveur ?", "Download the server version of this too?"),
-                          j->extdata ? T("Cette sauvegarde va avec les données que vous venez de récupérer.\n\n", "This save goes with the data you just downloaded.\n\n")
-                                     : T("Ces données vont avec la sauvegarde que vous venez de récupérer.\n\n", "This data goes with the save you just downloaded.\n\n")))
-            continue;
-        r = transfer(o, 0);
-        show_result(&r, o);
+        result_t ro;
+        if (!same_game(j, o) || o->status != STATUS_TO_DOWNLOAD) continue;
+        ro = transfer(o, 0);
         read_local(o);
+        if (!result_ok(&ro) && result_ok(r)) *r = ro, *of = o;
     }
+}
+
+/* After the server version of a Conflict: the other halves of the game that are To download, in one more question. */
+static void offer_other_halves(const game_t *j, result_t *r, const game_t **of)
+{
+    char names[200], note[400];
+    int i, n = other_halves(j, names, sizeof names);
+    if (!n) return;
+    snprintf(note, sizeof note, plural(n, english, T("%s va avec la version que vous venez de récupérer. Récupérez-le aussi : c'est conseillé.\n\n",
+                                                     "%s goes with the version you just downloaded. Download it too: it is advised.\n\n"),
+                                       T("%s vont avec la version que vous venez de récupérer. Récupérez-les aussi : c'est conseillé.\n\n",
+                                         "%s go with the version you just downloaded. Download them too: it is advised.\n\n")), names);
+    for (i = 0; i < game_count && !(same_game(j, &games[i]) && games[i].status == STATUS_TO_DOWNLOAD); i++);
+    if (ask_download(&games[i], T("Récupérer aussi la version du serveur ?", "Download the server version of this too?"), note,
+                     n > 1 ? T("Tout récupérer", "Download all") : T("Récupérer", "Download"), NULL))
+        download_other_halves(j, r, of);
 }
 
 /* A on a Game: its action, with a confirmation before any overwrite. 1 if an action was tried. */
@@ -2193,16 +2243,29 @@ static int act(game_t *j)
 {
     char srv[200], loc[200], t[80];
     progress_t p;
-    int done = 0, download = 0;
+    int done = 0, conflict_download = 0;
     result_t r = make_result(RESULT_NONE, NULL);
+    const game_t *of = j; /* the game of the result shown */
     switch (j->status) {
     case STATUS_TO_UPLOAD:
         r = transfer(j, 1);
         done = 1;
         break;
-    case STATUS_TO_DOWNLOAD:
-        if ((done = download = ask_download(j, T("Récupérer la version du serveur ?", "Download the server version?"), ""))) r = transfer(j, 0);
+    case STATUS_TO_DOWNLOAD: {
+        /* The save and the extra data of a game go together (ADR 0031): one question, A downloads both. */
+        char names[200], note[400] = "";
+        int n = other_halves(j, names, sizeof names), c;
+        if (n) snprintf(note, sizeof note, plural(n, english, T("%s va avec ce jeu. Le serveur en a aussi une version plus récente : récupérez les deux (conseillé).\n\n",
+                                                                "%s goes with this game. The server has a newer version of it too: download both (advised).\n\n"),
+                                                  T("%s vont avec ce jeu. Le serveur en a aussi des versions plus récentes : récupérez tout (conseillé).\n\n",
+                                                    "%s go with this game. The server has newer versions of them too: download all (advised).\n\n")), names);
+        c = ask_download(j, T("Récupérer la version du serveur ?", "Download the server version?"), note,
+                         !n ? T("Récupérer", "Download") : n == 1 ? T("Récupérer les deux", "Download both") : T("Tout récupérer", "Download all"),
+                         n ? T("Cette ligne seule", "This line only") : NULL);
+        if ((done = c != 0)) r = transfer(j, 0);
+        if (c == 1 && n && result_ok(&r)) download_other_halves(j, &r, &of);
         break;
+    }
     case STATUS_CONFLICT: {
         u32 k;
         const button_t b = { KEY_B, T("Ne rien faire", "Do nothing"), 1 };
@@ -2230,14 +2293,15 @@ static int act(game_t *j)
             y += screen_lines(8, y, 0.45f, WHITE, ICON_X - 16, 2, T("La sauvegarde a changé sur la 3DS et sur le serveur. Quelle version garder ?",
                                                              "The save changed on the 3DS and on the server. Which one to keep?"));
             y = y < UNDER_ICON ? UNDER_ICON + 2 : y + 6;
-            draw_choice_card(6, y, KEY_A, T("Version 3DS", "3DS save"), loc, T("Puis envoyée au serveur.", "Then uploaded to the server."));
-            draw_choice_card(162, y, KEY_X, T("Version serveur", "Server save"), srv, T("La 3DS est copiée avant.", "The 3DS is backed up first."));
-            screen_paragraph(8, y + 98, 0.42f, GREY_LIGHT, TEXT_WIDTH, T("Rien n'est perdu : l'autre version est gardée.", "Nothing is lost: the other one is kept."));
+            /* Where the other version goes: the server keeps its History, a Download copies the 3DS save first. */
+            draw_choice_card(6, y, KEY_A, T("Version 3DS", "3DS save"), loc, T("Envoyée au serveur. L'autre reste dans l'Historique.", "Uploaded. The other one stays in the History."));
+            draw_choice_card(162, y, KEY_X, T("Version serveur", "Server save"), srv, T("Celle de la 3DS est copiée avant, dans copies.", "The 3DS one is copied first, to copies."));
+            screen_paragraph(8, y + 98, 0.42f, GREY_LIGHT, TEXT_WIDTH, T("Une seule version continue. L'autre n'est pas perdue.", "Only one goes on. The other one is not lost."));
             k = modal_end(&b, 1, 0);
         } while (!(k & (KEY_A | KEY_X | KEY_B)));
         done = (k & (KEY_A | KEY_X)) != 0;
         if (k & KEY_A) r = transfer(j, 1);
-        else if ((download = (k & KEY_X) != 0)) r = transfer(j, 0);
+        else if ((conflict_download = (k & KEY_X) != 0)) r = transfer(j, 0);
         else r = make_result(RESULT_CONFLICT_LEFT, NULL);
         break;
     }
@@ -2263,9 +2327,9 @@ static int act(game_t *j)
     default:
         r = make_result(RESULT_ALREADY_IN_SYNC, NULL);
     }
-    if (r.code != RESULT_NONE) show_result(&r, j); /* cancelled: the band keeps its previous message */
     if (done) read_local(j);
-    if (download && result_ok(&r)) offer_other_half(j);
+    if (conflict_download && result_ok(&r)) offer_other_halves(j, &r, &of);
+    if (r.code != RESULT_NONE) show_result(&r, of); /* cancelled: the band keeps its previous message */
     return done;
 }
 
@@ -2275,8 +2339,8 @@ static int act(game_t *j)
  * is enough to go back to the ROM side. Backup copy of the replaced file (files.h). */
 static int switch_save_file(game_t *j)
 {
-    char fwd[600], backup[700], date[20], q[700], warning_text[200], action[64], prefix[300];
-    const char *other = rom_program(j);
+    char fwd[600], backup[700], date[20], q[700], rom_side[80], prefix[300];
+    const char *other = rom_program(j), *home_side = T("icône du menu HOME", "HOME Menu icon");
     int to_rom;
     time_t t = time(NULL);
     result_t r;
@@ -2288,18 +2352,23 @@ static int switch_save_file(game_t *j)
     }
     snprintf(fwd, sizeof fwd, FORWARDERS "/%s.sav", j->name);
     to_rom = !strcmp(j->sav, fwd);
+    /* A question about the user's gesture (HOME Menu icon or ROM list), the program names in brackets. */
+    snprintf(rom_side, sizeof rom_side, T("liste des ROM (%s)", "ROM list (%s)"), other);
     snprintf(q, sizeof q,
-             T("Sur la 3DS, ce jeu se joue avec %s (sauvegarde à côté de la ROM) ou avec un forwarder mGBA "
-               "(icône du menu HOME, sauvegarde dans sdmc:/mGBA). 3dssavesync ne synchronise que l'une des deux.\n\n"
-               "Actuellement\t%s\nPasser à\t%s",
-               "On the 3DS, this game runs with %s (save next to the ROM) or with an mGBA forwarder "
-               "(HOME Menu icon, save in sdmc:/mGBA). 3dssavesync syncs only one of the two.\n\n"
+             T("Comment lancez-vous ce jeu ? Depuis une icône du menu HOME (forwarder mGBA), ou depuis la liste des ROM (%s). "
+               "3dssavesync synchronise la sauvegarde d'une seule des deux façons.\n\n"
+               "Maintenant\t%s\nPasser à\t%s",
+               "How do you start this game? From a HOME Menu icon (mGBA forwarder), or from the ROM list (%s). "
+               "3dssavesync syncs the save of only one of the two.\n\n"
                "Now\t%s\nSwitch to\t%s"),
-             other, to_rom ? T("forwarder mGBA", "mGBA forwarder") : other, to_rom ? other : T("forwarder mGBA", "mGBA forwarder"));
-    snprintf(warning_text, sizeof warning_text, T("La sauvegarde y sera copiée, après une copie de sécurité.%s", "The save is copied there, after a backup.%s"),
-             to_rom ? T(" Le forwarder n'aura plus de sauvegarde.", " The forwarder will have no save left.") : "");
-    snprintf(action, sizeof action, T("Jouer avec %s", "Play with %s"), to_rom ? other : T("le forwarder", "the forwarder"));
-    if (!confirm(j->short_name, NULL, q, warning_text, action)) return 0;
+             other, to_rom ? home_side : rom_side, to_rom ? rom_side : home_side);
+    if (!confirm(j->short_name, NULL, q,
+                 to_rom ? T("Votre partie passe à la liste des ROM, après une copie de sécurité. Ensuite, ne lancez plus ce jeu depuis l'icône HOME : elle n'aura plus cette partie.",
+                            "Your game moves to the ROM list, after a backup. Then stop starting it from the HOME icon: that icon no longer has this game.")
+                        : T("Votre partie est copiée pour l'icône HOME, après une copie de sécurité. Rien n'est perdu.",
+                            "Your game is copied for the HOME icon, after a backup. Nothing is lost."),
+                 to_rom ? T("Passer à la liste des ROM", "Switch to the ROM list") : T("Passer à l'icône HOME", "Switch to the HOME icon")))
+        return 0;
     strftime(date, sizeof date, "%Y%m%d-%H%M%S", localtime(&t));
     mkdir(APP_DIR "/copies", 0777);
     mkdir("sdmc:/mGBA", 0777);
@@ -2346,15 +2415,15 @@ static void sync_one(game_t *j, int upload, int done, int total, int *ok_count, 
  * Then reads the server again, and the message says what was done. */
 static void sync_all(void)
 {
-    char q[1200], first_text[512], first_detail[200], r[120];
+    char q[1300], first_text[512], first_detail[200], r[160];
     result_t first = make_result(RESULT_NONE, NULL); /* first failure, of first_game */
     const char *first_game = "";
-    int i, overwrites = 0, uploads = 0, downloads = 0, skipped = 0, failures = 0, may_overwrite = 1, total = 0, done = 0;
+    int i, overwrites = 0, uploads = 0, downloads = 0, conflicts = 0, skipped = 0, failures = 0, may_overwrite = 1, total = 0, done = 0;
     int planned_uploads = 0, planned_downloads = 0;
     u64 start = osGetTime();
 
     if (!server_read) {
-        set_message(C_RED, NULL, "%s", T("Serveur non lu : appuyez sur \xEE\x80\x83 pour réessayer.", "Server not read: press \xEE\x80\x83 to try again."));
+        set_message(C_RED, NULL, "%s", T("Serveur indisponible : appuyez sur \xEE\x80\x83 pour réessayer.", "Server unavailable: press \xEE\x80\x83 to try again."));
         return;
     }
     operation = T("Tout synchroniser", "Sync all");
@@ -2367,9 +2436,10 @@ static void sync_all(void)
     for (i = 0; i < visible_count; i++) {
         const game_t *j = &games[visible[i]];
         planned_downloads += to_download(j);
-        skipped += j->status == STATUS_CONFLICT || j->status == STATUS_DUPLICATE || j->status == STATUS_NOT_SYNCED || (j->status == STATUS_TO_DOWNLOAD && !to_download(j));
+        conflicts += j->status == STATUS_CONFLICT; /* said apart: the user resolves them one by one */
+        skipped += j->status == STATUS_DUPLICATE || j->status == STATUS_NOT_SYNCED || (j->status == STATUS_TO_DOWNLOAD && !to_download(j));
     }
-    sync_summary(r, sizeof r, uploads, planned_downloads, 0, skipped, english);
+    sync_summary(r, sizeof r, uploads, planned_downloads, 0, conflicts, skipped, english);
     snprintf(q, sizeof q, "%s\n\n%s", r, T("Ces sauvegardes de la 3DS seront remplacées par celles du serveur, après une copie de sécurité :\n",
                                            "These 3DS saves will be replaced by the server's, after a backup:\n"));
     for (i = 0; i < visible_count; i++) {
@@ -2385,6 +2455,8 @@ static void sync_all(void)
         }
     }
     if (overwrites > 8) snprintf(q + strlen(q), sizeof q - strlen(q), plural(overwrites - 8, english, T("… et %d autre\n", "… and %d more\n"), T("… et %d autres\n", "… and %d more\n")), overwrites - 8);
+    if (conflicts) snprintf(q + strlen(q), sizeof q - strlen(q), "%s", T("\nLes conflits ne sont pas traités : réglez-les ensuite avec \xEE\x80\x80.",
+                                                                "\nConflicts are left as they are: resolve them afterwards with \xEE\x80\x80."));
     if (overwrites) may_overwrite = confirm(T("Tout synchroniser", "Sync all"), NULL, q, NULL, T("Remplacer", "Replace"));
     for (i = 0; i < visible_count; i++) total += to_download(&games[visible[i]]) && (may_overwrite || !games[visible[i]].has_local);
     operation = T("Tout synchroniser", "Sync all");
@@ -2396,7 +2468,7 @@ static void sync_all(void)
     progress_color = C_GREEN;
     if (total) reread_server();
     /* Summary, then the first failure: the message of the last action says nothing about the others. */
-    sync_summary(r, sizeof r, uploads, downloads, failures, skipped, english);
+    sync_summary(r, sizeof r, uploads, downloads, failures, conflicts, skipped, english);
     if (total || planned_uploads) snprintf(r + strlen(r), sizeof r - strlen(r), " \xC2\xB7 %llu s", (osGetTime() - start) / 1000);
     result_text(&first, first_game, english, first_text, sizeof first_text, first_detail, sizeof first_detail); /* "game: reason", and its technical line */
     set_message(failures ? C_RED : total || planned_uploads ? C_GREEN : WHITE, first_detail, "%s%s%s%.199s", r, failures ? "\n" : "", failures > 1 ? T("Premier échec : ", "First failure: ") : "", first_text);
@@ -2408,19 +2480,10 @@ static entry_t *versions; /* History of the open Game, newest first: versions[0]
 static int version_count, version_cursor;
 static const game_t *history_game;
 
-/* Device of a Version (X-Client), as the user names it. */
-static const char *client_label(const char *c)
-{
-    if (!strcmp(c, "3ds")) return "3DS";
-    if (!strcmp(c, "pc")) return "PC";
-    if (!strcmp(c, "restauration")) return T("Restauration", "Restore");
-    return c[0] ? c : "?";
-}
-
 /* "512 Kio", "100 octets". */
 static void size_text(long n, char *out, size_t l)
 {
-    if (n >= 1024) snprintf(out, l, T("%ld Kio", "%ld KiB"), (n + 512) / 1024);
+    if (n >= 1024) snprintf(out, l, T("%ld Ko", "%ld KB"), (n + 512) / 1024);
     else snprintf(out, l, T("%ld octets", "%ld bytes"), n);
 }
 

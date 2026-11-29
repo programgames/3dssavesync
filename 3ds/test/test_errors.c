@@ -33,8 +33,8 @@ int main(void)
     check(-3, 1, 0, "Vérifiez l'adresse du serveur (SELECT)."); /* CURLE_URL_MALFORMAT */
     check(-56, 1, 0, "Connexion coupée : réessayez.");
     check(-99, 1, 0, "Erreur réseau : réessayez.");
-    check(401, 1, 0, "Jeton refusé : copiez le jeton exact du serveur (SELECT).");
-    check(401, 0, 0, "Jeton refusé : copiez le jeton exact du serveur (SELECT)."); /* response received: Wi-Fi works */
+    check(401, 1, 0, "Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT).");
+    check(401, 0, 0, "Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT)."); /* response received: Wi-Fi works */
     check(404, 1, 0, "Cette adresse n'est pas un serveur 3dssavesync. Vérifiez-la.");
     check(-28, 1, 1, "Server not responding. Try again later.");
     check(413, 1, 1, "Save too large for the server.");
