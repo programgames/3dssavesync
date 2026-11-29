@@ -204,7 +204,7 @@ func textSetup(q *Questions, config string) error {
 	if foundOne {
 		q.say("%s %s", tr("Configuration actuelle :", "Current configuration:"), config)
 		q.say("  1. %s", tr("Ajouter ou modifier un émulateur", "Add or change an emulator"))
-		q.say("  2. %s", tr("Réparer les frontends", "Repair frontends"))
+		q.say("  2. %s", tr("Configurer LaunchBox et ES-DE", "Set up LaunchBox and ES-DE"))
 		q.say("  3. %s", tr("Changer le serveur ou le jeton", "Change the server or token"))
 		q.say("  4. %s", tr("Tout reconfigurer", "Set up everything again"))
 		q.say("  5. %s", tr("Quitter", "Quit"))
@@ -335,10 +335,10 @@ func jsonOf(c *Config) string { o, _ := json.Marshal(c); return string(o) }
 
 func serverStep(q *Questions, cfg *Config) error {
 	q.say("\n== %s ==", tr("Serveur", "Server"))
-	q.say("  1. %s", tr("Serveur personnel (Docker, adresse https://…) : synchronisation de n'importe où",
-		"Personal server (Docker, https://… address): sync from anywhere"))
-	q.say("  2. %s", tr("Serveur local sur ce PC : rien à installer, synchronisation à la maison quand le PC est allumé",
-		"Local server on this PC: nothing to install, syncs at home while the PC is on"))
+	q.say("  1. %s", tr("Serveur personnel (avancé), déjà installé (Docker, adresse https://…) : synchronisation de n'importe où",
+		"Personal server (advanced), already set up (Docker, https://… address): sync from anywhere"))
+	q.say("  2. %s", tr("Serveur local sur ce PC (conseillé) : rien à installer, synchronisation à la maison quand le PC est allumé",
+		"Local server on this PC (advised): nothing to install, syncs at home while the PC is on"))
 	dflt := "1"
 	if cfg.LocalServer != nil || cfg.URL == "" { // first run: local server, nothing else to install
 		dflt = "2"
@@ -695,7 +695,7 @@ func addEmulator(q *Questions, cfg *Config, t Found, replace bool) {
 			e.Saves[s] = r
 		}
 		if s != "3DS" {
-			if r := q.text(fmt.Sprintf(tr("Dossier des ROM %s, pour la commande launch (plusieurs dossiers : séparez-les par un point-virgule. Entrée pour passer)", "%s ROM folder, for the launch command (several folders: separate them with a semicolon. Enter to skip)"), s), e.Roms[s]); r != "" {
+			if r := q.text(fmt.Sprintf(tr("Dossier de jeux %s, pour la synchronisation automatique, « Tout synchroniser » et les raccourcis (plusieurs dossiers : séparez-les par un point-virgule. Entrée pour passer)", "%s games folder, for the automatic sync, \"Sync all\" and the shortcuts (several folders: separate them with a semicolon. Enter to skip)"), s), e.Roms[s]); r != "" {
 				if e.Roms == nil {
 					e.Roms = map[System]string{}
 				}

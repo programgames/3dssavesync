@@ -53,8 +53,8 @@ func checks(config string) ([]Check, map[string]string) {
 			add(false, "frontends", "%s\n%s%v", tr("LaunchBox : Emulators.xml illisible. Vérifiez le dossier de LaunchBox dans Frontends.",
 				"LaunchBox: Emulators.xml cannot be read. Check the LaunchBox folder in Frontends."), detail, err)
 		case len(m) > 0:
-			add(false, "frontends", tr("LaunchBox : %s n'est pas encore l'émulateur par défaut. Fermez LaunchBox et cliquez sur « Réparer les frontends ».",
-				"LaunchBox: %s isn't the default emulator yet. Close LaunchBox and click \"Repair frontends\"."), strings.Join(m, ", "))
+			add(false, "frontends", tr("LaunchBox : %s n'est pas encore l'émulateur par défaut. Fermez LaunchBox et cliquez sur « Configurer LaunchBox et ES-DE ».",
+				"LaunchBox: %s isn't the default emulator yet. Close LaunchBox and click \"Set up LaunchBox and ES-DE\"."), strings.Join(m, ", "))
 		default:
 			add(true, "frontends", "%s", tr("LaunchBox configuré.", "LaunchBox set up."))
 		}
@@ -64,8 +64,8 @@ func checks(config string) ([]Check, map[string]string) {
 		s, _ := os.ReadFile(fs)
 		r, _ := os.ReadFile(fr)
 		if ns, nr, _ := esde(string(s), string(r), launcher, emus); ns != string(s) || nr != string(r) {
-			add(false, "frontends", "%s", tr("ES-DE n'est pas encore configuré. Fermez-le et cliquez sur « Réparer les frontends ».",
-				"ES-DE isn't set up yet. Close it and click \"Repair frontends\"."))
+			add(false, "frontends", "%s", tr("ES-DE n'est pas encore configuré. Fermez-le et cliquez sur « Configurer LaunchBox et ES-DE ».",
+				"ES-DE isn't set up yet. Close it and click \"Set up LaunchBox and ES-DE\"."))
 		} else {
 			add(true, "frontends", "%s", tr("ES-DE configuré.", "ES-DE set up."))
 		}

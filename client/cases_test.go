@@ -184,6 +184,48 @@ func TestRomHackAndAlias(t *testing.T) {
 	}
 }
 
+// TestSameGameOtherRom: the "looks like" question, "Same game, use this ROM" (a revision or a translation: same Key,
+// other bytes). The ROM syncs with the save of the Key and is kept from now on: no question at its next start.
+func TestSameGameOtherRom(t *testing.T) {
+	tmp = t.TempDir()
+	fakeHome(t)
+	startTestServer(t)
+	gba, roms := filepath.Join(tmp, "gba"), filepath.Join(tmp, "roms-gba")
+	config := writeConfig(t, filepath.Join(tmp, "cfg", "config.json"), Config{URL: url, Token: "jeton-test", Copies: filepath.Join(tmp, "copies"),
+		Emulators: map[string]*Emulator{"mgba": {Exe: "inutilise.exe", Saves: map[System]string{"GBA": gba}, Roms: map[System]string{"GBA": roms}}}})
+	run := func(rom string) int { return realMain([]string{"run", "--config", config, rom}) }
+	kept := func() string {
+		m := map[string]string{}
+		readJSON(filepath.Join(tmp, "cfg", "roms.json"), &m)
+		return m["GBA-BPEF"]
+	}
+	r0, r1 := filepath.Join(roms, "Pokemon Emeraude.gba"), filepath.Join(roms, "Pokemon Emeraude (Rev 1).gba")
+	write(t, r0, gbaHeader("BPEF"))
+	write(t, r1, append(gbaHeader("BPEF"), 'r'))
+	s0 := random(131072, 1)
+	write(t, filepath.Join(gba, "Pokemon Emeraude.sav"), s0)
+	reset()
+	run(r0)
+	if kept() != r0 || sha256Hex(current("GBA-BPEF")) != sha256Hex(s0) {
+		t.Fatalf("première ROM : retenue %q", kept())
+	}
+
+	t.Log("Autre ROM du même jeu, Même jeu : la sauvegarde du serveur arrive, cette ROM est retenue")
+	reset()
+	responses = []string{"Même jeu, utiliser cette ROM"}
+	if run(r1) != 0 || !played || len(questions) != 1 || !strings.Contains(questions[0], "Même jeu") || !strings.Contains(questions[0], "ROM hack") {
+		t.Errorf("questions %q", questions)
+	}
+	if sha256Hex(read(filepath.Join(gba, "Pokemon Emeraude (Rev 1).sav"))) != sha256Hex(s0) || kept() != r1 || len(notifications) != 0 {
+		t.Errorf("sauvegarde non récupérée, ou ROM retenue %q, notifications %q", kept(), notifications)
+	}
+	reset()
+	run(r1)
+	if len(questions) != 0 || len(notifications) != 0 {
+		t.Errorf("lancement suivant sans question ni message : %q %q", questions, notifications)
+	}
+}
+
 func TestPendingUploads(t *testing.T) {
 	tmp = t.TempDir()
 	fakeHome(t)
@@ -231,7 +273,7 @@ func TestPendingUploads(t *testing.T) {
 	r.cut = false
 	upload3ds("IRBF", a4, a2)
 	reset()
-	responses = []string{"Ne rien faire"}
+	responses = []string{"Décider au prochain lancement"}
 	run(emerald)
 	if len(questions) != 1 || !strings.Contains(questions[0], "Conflit") || sha256Hex(current("IRBF")) != sha256Hex(a4) ||
 		sha256Hex(read(savBlack)) != sha256Hex(a3) || len(pending()) != 0 {

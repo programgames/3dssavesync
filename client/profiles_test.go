@@ -227,10 +227,10 @@ func TestGBKey(t *testing.T) {
 func TestCommandAndSplit(t *testing.T) {
 	e := &Emulator{Exe: "mGBA.exe", ExtraArgs: []string{"-f"}}
 	p, _ := e.profile("mgba")
-	if c := strings.Join(e.command(p, "GBA", "r.gba", "S"), "|"); c != "mGBA.exe|-C|savegamePath=S|-f|r.gba" {
+	if c := strings.Join(e.command(p, "GBA", "r.gba", "S"), "|"); c != "mGBA.exe|-C|autoload=0|-C|savegamePath=S|-f|r.gba" {
 		t.Errorf("arguments en plus avant la ROM : %s", c)
 	}
-	if c := strings.Join(e.command(p, "", "", ""), "|"); c != "mGBA.exe|-f" {
+	if c := strings.Join(e.command(p, "", "", ""), "|"); c != "mGBA.exe|-C|autoload=0|-f" {
 		t.Errorf("launch : arguments en plus à la fin : %s", c)
 	}
 	a := split(`  -rom "{rom}"  --dir='C:\Mes jeux\saves' -f `)

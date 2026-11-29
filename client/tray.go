@@ -54,7 +54,11 @@ func trayMenuItems(pending int, server, update string) []MenuItem {
 	if server != "" {
 		m = append(m, MenuItem{server, ""})
 	}
-	return append(m, MenuItem{"3dssavesync " + version, ""}, MenuItem{}, MenuItem{tr("Quitter", "Quit"), "quitter"})
+	quit := tr("Quitter", "Quit")
+	if server != "" { // the local Server runs in this process
+		quit = tr("Quitter (arrête le serveur local)", "Quit (stops the local server)")
+	}
+	return append(m, MenuItem{"3dssavesync " + version, ""}, MenuItem{}, MenuItem{quit, "quitter"})
 }
 
 // serverLine returns "" with no local Server; else the address to enter on the 3DS, or the first sentence of the error.

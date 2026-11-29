@@ -83,7 +83,7 @@ func (c *Client) romRefusal(j *Game, rom string, question bool) string {
 	if j.Key == "" || rom == "" {
 		return ""
 	}
-	apart, without := tr("Synchroniser à part", "Sync separately"), tr("Jouer sans synchroniser", "Play without syncing")
+	apart, without, same := tr("Synchroniser à part", "Sync separately"), tr("Jouer sans synchroniser", "Play without syncing"), tr("Même jeu, utiliser cette ROM", "Same game, use this ROM")
 	hint := tr("Pour lui donner sa propre sauvegarde, lancez-le depuis votre frontend et choisissez « Synchroniser à part ». Vous pouvez aussi l'ajouter dans les réglages, section ROM hacks.",
 		"To give it its own save, start it from your frontend and choose \"Sync separately\". You can also add it in the settings, ROM hacks section.")
 	choice := ""
@@ -91,13 +91,14 @@ func (c *Client) romRefusal(j *Game, rom string, question bool) string {
 	if a, err := os.Stat(m[j.Key]); err == nil {
 		if b, err := os.Stat(rom); err == nil && !os.SameFile(a, b) && !sameContent(m[j.Key], rom, a, b) {
 			c.log(fmt.Sprintf("même Clé %s que %s : %s", j.Key, m[j.Key], rom))
-			text := fmt.Sprintf(tr("%s ressemble à %s, déjà synchronisé. C'est sans doute un ROM hack.",
+			text := fmt.Sprintf(tr("%s ressemble à %s, déjà synchronisé. C'est peut-être un ROM hack.",
 				"%s looks like %s, which is already synced. It's probably a ROM hack."), filepath.Base(rom), filepath.Base(m[j.Key]))
 			if question {
-				choice = ask(text+"\n\n"+tr("Lui donner sa propre sauvegarde ?", "Give it its own save?"),
-					[]string{apart, without})
+				choice = ask(text+"\n\n"+tr("C'est un ROM hack (jeu modifié par des fans) ? « Synchroniser à part » lui donne sa propre sauvegarde.\nC'est le même jeu, dans une autre version de la ROM ? « Même jeu » utilise cette ROM avec la même sauvegarde.",
+					"A ROM hack (a game modified by fans)? \"Sync separately\" gives it its own save.\nThe same game, in another version of the ROM? \"Same game\" uses this ROM with the same save."),
+					[]string{apart, same, without})
 			}
-			if choice != apart {
+			if choice != apart && choice != same { // same: this ROM is kept for the Key below (setBase)
 				return text + " " + hint
 			}
 		}
@@ -125,8 +126,8 @@ func (c *Client) romRefusal(j *Game, rom string, question bool) string {
 			return fmt.Sprintf(tr("%s : impossible de le synchroniser à part (%v).", "%s: couldn't sync it separately (%v)."), filepath.Base(rom), err)
 		}
 		c.log(fmt.Sprintf("alias créé : %s -> %s", rom, key))
-		notify(fmt.Sprintf(tr("%s a maintenant sa propre sauvegarde. Pour y jouer aussi sur la 3DS, préparez de nouveau la carte SD dans les réglages.",
-			"%s now has its own save. To play it on the 3DS too, prepare the SD card again in the settings."), filepath.Base(rom)))
+		notify(fmt.Sprintf(tr("%s a maintenant sa propre sauvegarde. Pour y jouer aussi sur la 3DS, préparez de nouveau la carte SD dans les réglages, et gardez ce nom de fichier sur la carte.",
+			"%s now has its own save. To play it on the 3DS too, prepare the SD card again in the settings, and keep this file name on the card."), filepath.Base(rom)))
 		j.Key = key
 	}
 	if abs, err := filepath.Abs(rom); err == nil {
