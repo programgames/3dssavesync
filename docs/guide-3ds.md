@@ -10,9 +10,9 @@ The 3dssavesync app lists your games with their state, and syncs them with the s
 |---|---|
 | Up / Down | choose a game |
 | **A** | the action of the game: upload, download, or resolve the conflict |
-| **X** | GB and GBA games: switch the save between the mGBA forwarder and the ROM ([forwarder guide](guide-forwarders.md#switch-program-for-a-game-x-button-in-3dssavesync)) |
+| **X** | GB and GBA games, **How you start it**: from a HOME Menu icon (mGBA forwarder) or from the ROM list ([forwarder guide](guide-forwarders.md#switch-program-for-a-game-x-button-in-3dssavesync)) |
 | **Y** | read the server again |
-| **START** | sync all games. Conflicts and duplicates are skipped. One confirmation lists the downloads that replace a 3DS save. |
+| **START** | sync all games. Conflicts and duplicates are skipped: the confirmation says so, and the summary counts the conflicts to resolve. One confirmation lists the downloads that replace a 3DS save. |
 | **SELECT** | settings |
 | **B** | quit |
 
@@ -25,11 +25,11 @@ You can also touch the buttons on the bottom screen.
 | In sync | the 3DS and the server have the same save |
 | To upload | the 3DS save is newer: **A** uploads it to the server |
 | To download | the server save is newer: **A** downloads it, after a backup |
-| Conflict | both changed since the last sync: **A** lets you choose (A keeps the 3DS save, X uses the server save, B does nothing) |
+| Conflict | both changed since the last sync: **A** lets you choose (A keeps the 3DS save, X uses the server save, B does nothing). Only one goes on; the other stays in the History of the server, or in `copies/` for the 3DS one |
 | Duplicate | two ROMs give the same game: keep one, or [give the hack its own save](troubleshooting.md#a-rom-hack-is-not-synced) |
-| Unknown | the server could not be read: press **Y** |
+| Unknown | the server is unavailable: press **Y** |
 
-The top of the list counts the games in each state (counters that do not fit are left out, "in sync" first). The bottom line shows the server, when it was read, and your place in the list. The bottom screen shows the details of the chosen game, and the message of the last action in a band above the buttons: a red line on its left means a failure, green a success.
+The top of the list counts the games in each state (counters that do not fit are left out, "in sync" first). The bottom line shows the server, when it was read, and your place in the list. The bottom screen shows the details of the chosen game (**Since last sync**: which side changed), and the message of the last action in a band above the buttons: a red line on its left means a failure, green a success.
 
 ## Settings (SELECT)
 
@@ -116,7 +116,7 @@ Every 3DS game with a save is synced: installed games and the game card in the s
 - The 8 Pokémon games (X, Y, Omega Ruby, Alpha Sapphire, Sun, Moon, Ultra Sun, Ultra Moon) sync their `main` file, as before.
 - Every other game syncs all the files of its save at once, as one archive. A save larger than 16 MB, or with a file path longer than 100 characters, stays **Not synced**, with the reason under the game. Nothing in it is changed.
 - Super Mario Maker is never synced: its save works only on the console that made it.
-- Extra data (extdata) is synced too, as a separate line: "Pokémon X (data)". Some games keep ghosts, photos or unlocked content there, outside their save. Several games can share one extra data (Pokémon X and Y): it then has one line, with the name of the first game. It syncs while at least one of its games is on. When you download a save with **A**, the app offers to download its extra data too if it is To download, and the reverse. A game that never made extra data has no such line. The limits of a save apply (16 MB, paths of 100 characters). NetPass extra data (SpotPass downloads) is never synced.
+- Extra data (extdata) is synced too, as a separate line: "Pokémon X (data)". Some games keep ghosts, photos or unlocked content there, outside their save. Several games can share one extra data (Pokémon X and Y): it then has one line, with the name of the first game. It syncs while at least one of its games is on. When a save and its extra data are both To download, **A** asks once: **Download both**, or **This line only** (**X**). After you take the server version of a Conflict, the app offers the other one too. A "(data)" line Not synced does not stop its save: the save syncs on its own line. A game that never made extra data has no such line. The limits of a save apply (16 MB, paths of 100 characters). NetPass extra data (SpotPass downloads) is never synced.
 - Virtual Console games are in the **GB** tab ([below](#virtual-console-games-game-boy-game-boy-color)), not here.
 
 To turn a game off:

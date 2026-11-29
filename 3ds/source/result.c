@@ -72,8 +72,8 @@ result_kind_t result_text(const result_t *r, const char *game, int english, char
         return KIND_FAILURE;
     }
     case RESULT_SWITCHED:
-        snprintf(text, n, T("%s : se joue maintenant avec %s.", "%s: now played with %s."), game,
-                 r->program ? r->program : T("le forwarder mGBA", "the mGBA forwarder"));
+        if (r->program) snprintf(text, n, T("%s : se lance maintenant depuis la liste des ROM (%s).", "%s: now started from the ROM list (%s)."), game, r->program);
+        else snprintf(text, n, T("%s : se lance maintenant depuis l'icône du menu HOME.", "%s: now started from the HOME Menu icon."), game);
         return KIND_SUCCESS;
     case RESULT_SWITCH_FAILED:
         snprintf(detail, dn, "%s", r->path);
@@ -103,8 +103,8 @@ result_kind_t result_text(const result_t *r, const char *game, int english, char
         return KIND_FAILURE;
     case RESULT_EXTDATA_NOT_SYNCED:
         snprintf(detail, dn, "%s", r->path);
-        snprintf(text, n, T("%s : ces données additionnelles ne peuvent pas être copiées en entier. Elles ne sont pas synchronisées ni modifiées.",
-                            "%s: this extra data can't be copied whole. It is not synced, and it is not changed."), game);
+        snprintf(text, n, T("%s : ces données ne peuvent pas être copiées en entier. Elles ne sont pas synchronisées ni modifiées. La sauvegarde du jeu se synchronise à part.",
+                            "%s: this data can't be copied whole. It is not synced, and it is not changed. The game's save syncs on its own."), game);
         return KIND_FAILURE;
     case RESULT_CONFLICT_LEFT:
         snprintf(text, n, T("%s : conflit laissé tel quel.", "%s: conflict left as is."), game);
@@ -118,7 +118,7 @@ result_kind_t result_text(const result_t *r, const char *game, int english, char
                             "%s: %d ROMs hold this game. Keep one, or add the others to ROM hacks on the PC."), game, r->count);
         return KIND_FAILURE;
     case RESULT_OFFLINE:
-        snprintf(text, n, T("%s : serveur non lu. Appuyez sur \xEE\x80\x83 pour réessayer.", "%s: server not read. Press \xEE\x80\x83 to try again."), game);
+        snprintf(text, n, T("%s : serveur indisponible. Appuyez sur \xEE\x80\x83 pour réessayer.", "%s: server unavailable. Press \xEE\x80\x83 to try again."), game);
         return KIND_FAILURE;
     case RESULT_ALREADY_IN_SYNC:
         snprintf(text, n, T("%s : déjà à jour.", "%s: already in sync."), game);
@@ -132,15 +132,17 @@ int result_ok(const result_t *r)
     return r->code == RESULT_UPLOADED || r->code == RESULT_DOWNLOADED || r->code == RESULT_SWITCHED;
 }
 
-void sync_summary(char *out, size_t n, int uploads, int downloads, int failures, int skipped, int english)
+void sync_summary(char *out, size_t n, int uploads, int downloads, int failures, int conflicts, int skipped, int english)
 {
-    const int v[4] = { uploads, downloads, failures, skipped };
-    const char *one[4] = { T("%d envoi", "%d upload"), T("%d récupération", "%d download"), T("%d échec", "%d failed"), T("%d ignoré", "%d skipped") };
-    const char *many[4] = { T("%d envois", "%d uploads"), T("%d récupérations", "%d downloads"), T("%d échecs", "%d failed"), T("%d ignorés", "%d skipped") };
+    const int v[5] = { uploads, downloads, failures, conflicts, skipped };
+    const char *one[5] = { T("%d envoi", "%d upload"), T("%d récupération", "%d download"), T("%d échec", "%d failed"), T("%d conflit à régler", "%d conflict to resolve"),
+                           T("%d non synchronisé", "%d not synced") };
+    const char *many[5] = { T("%d envois", "%d uploads"), T("%d récupérations", "%d downloads"), T("%d échecs", "%d failed"), T("%d conflits à régler", "%d conflicts to resolve"),
+                            T("%d non synchronisés", "%d not synced") };
     size_t l = 0;
     int i;
     out[0] = '\0';
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < 5; i++)
         if (v[i] && l < n) {
             if (l) l += snprintf(out + l, n - l, ", ");
             if (l < n) l += snprintf(out + l, n - l, plural(v[i], english, one[i], many[i]), v[i]);

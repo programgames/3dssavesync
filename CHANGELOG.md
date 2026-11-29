@@ -15,8 +15,13 @@ What changed in each release, for people who use 3dssavesync. The format follows
 - **PC: a stopped local server is said plainly.** When the icon near the clock was closed, a game start says "This PC's server is stopped" and how to start it again. The icon menu now reads **Quit (stops the local server)**.
 - **PC: a notification says when a save went up after a game** ("Save uploaded: Pokémon Emerald").
 - **PC: "Same game, use this ROM".** When another ROM of an already synced game starts (a revision, a translation patch), the question now offers to use it with the same save, besides **Sync separately** for a ROM hack.
-- **3DS: downloading a save offers its extra data too, and the reverse.** After you download "Pokémon Omega Ruby", the app asks if you also want "Pokémon Omega Ruby (data)" when it is To download. A game may compare its save and its extra data, so both should come from the same time. You can say no.
+- **3DS: a save and its extra data download together.** When "Pokémon Omega Ruby" and "Pokémon Omega Ruby (data)" are both To download, **A** asks once: **Download both** (advised), or **This line only**. A game may compare its save and its extra data, so both should come from the same time. After you take the server version of a Conflict, the app offers the other one too.
+- **3DS: clearer texts for a first-time user.** The first start says that the PC fills in the server and the token, and that the 3DS doesn't sync on its own. "Sync all" says that conflicts are left, and its summary counts them apart ("1 conflict to resolve", "2 not synced" instead of "3 skipped"). The Conflict screen says where the other version goes. The details show which side changed since the last sync, and which device sent the server version ("from PC"). A "(data)" line Not synced says that the save syncs on its own line. GB and GBA games: **X** is now **How you start it** (HOME Menu icon or ROM list). "Token refused" says where to find the token. "Not read" is now "Unavailable".
 - **PC: an original ROM next to its modified copy no longer blocks "Sync all".** When two ROMs of the games folders contain the same game, the one already synced on this PC (the one you start from your frontend) syncs, and the other is skipped. Before, neither synced. If none of them was synced yet, nothing changes: neither syncs, and the message asks you to keep one.
+
+### Fixed
+
+- **3DS: the extra data of some games stayed Not synced.** "Pokémon Omega Ruby (data)" showed "can't be copied whole", with a `read …: FFFFFFFE` detail. The 3DS listing gave one size for a file and the opened file another, and the app refused the read. The app now takes the size of the opened file.
 
 ## [3.13.2] - 2026-11-19
 

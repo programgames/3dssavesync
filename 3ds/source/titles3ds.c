@@ -128,8 +128,21 @@ static int ascii_name(const u16 *src, char *name, size_t n)
     return src[i] ? -1 : 0;
 }
 
-/* Files of dir ("/" or "/a/b/") and its folders in l, as "a/b/file"; *total counts their bytes. why on failure. */
-static int list_dir(FS_Archive a, const char *dir, int depth, file_list_t *l, unsigned long long *total, char *why, size_t wn)
+/* Size of the file path ("/a/b/file") of a, read from the opened file. */
+static Result open_size(FS_Archive a, const char *path, u64 *size)
+{
+    Handle h;
+    Result r = FSUSER_OpenFile(&h, a, fsMakePath(PATH_ASCII, path), FS_OPEN_READ, 0);
+    if (R_SUCCEEDED(r)) {
+        r = FSFILE_GetSize(h, size);
+        FSFILE_Close(h);
+    }
+    return r;
+}
+
+/* Files of dir ("/" or "/a/b/") and its folders in l, as "a/b/file"; *total counts their bytes. why on failure.
+ * extdata: each size from the opened file, as the read takes it; the folder listing can give another one there (ADR 0031). */
+static int list_dir(FS_Archive a, int extdata, const char *dir, int depth, file_list_t *l, unsigned long long *total, char *why, size_t wn)
 {
     FS_DirectoryEntry e;
     Handle d;
@@ -147,12 +160,15 @@ static int list_dir(FS_Archive a, const char *dir, int depth, file_list_t *l, un
     while (!failed && R_SUCCEEDED(r = FSDIR_Read(d, &got, 1, &e)) && got == 1) {
         char name[ARCHIVE_PATH_MAX], path[ARCHIVE_PATH_MAX];
         const int folder = (e.attributes & FS_ATTRIBUTE_DIRECTORY) != 0;
+        u64 size = e.fileSize;
+        Result s;
         failed = -1;
         if (ascii_name(e.name, name, sizeof name)) snprintf(why, wn, "file name not supported in %.60s", dir);
         else if (snprintf(path, sizeof path, "%s%s%s", dir, name, folder ? "/" : "") >= (int)sizeof path) snprintf(why, wn, "path too long: %.60s", path);
-        else if (folder) failed = list_dir(a, path, depth + 1, l, total, why, wn);
-        else if ((*total += e.fileSize) > ARCHIVE_MAX) snprintf(why, wn, "larger than %d MiB", ARCHIVE_MAX >> 20);
-        else if (add_file(l, path + 1, e.fileSize)) snprintf(why, wn, "out of memory (%d files)", l->n);
+        else if (folder) failed = list_dir(a, extdata, path, depth + 1, l, total, why, wn);
+        else if (extdata && R_FAILED(s = open_size(a, path, &size))) snprintf(why, wn, "size %.60s: %08lX", path + 1, (unsigned long)s);
+        else if ((*total += size) > ARCHIVE_MAX) snprintf(why, wn, "larger than %d MiB", ARCHIVE_MAX >> 20);
+        else if (add_file(l, path + 1, size)) snprintf(why, wn, "out of memory (%d files)", l->n);
         else failed = 0;
     }
     FSDIR_Close(d);
@@ -209,7 +225,7 @@ static int read_open_archive(FS_Archive a, int sparse, unsigned char **bytes, si
 {
     file_list_t l = { NULL, 0, 0 };
     unsigned long long total = 0;
-    int bad = 0, i, r = list_dir(a, "/", 0, &l, &total, why, wn);
+    int bad = 0, i, r = list_dir(a, sparse, "/", 0, &l, &total, why, wn);
     if (!r && (r = pack_archive(l.f, l.n, bytes, size, &bad))) {
         if (r == -1) snprintf(why, wn, "path longer than 100 bytes: %.60s", l.f[bad].path);
         else snprintf(why, wn, "out of memory (%llu bytes)", total);
@@ -318,7 +334,7 @@ static Result write_open_archive(FS_Archive a, int extdata, const archive_file_t
     char path[ARCHIVE_PATH_MAX + 1];
     Result r = 0;
     int i;
-    if (list_dir(a, "/", 0, &old, &total, why, wn)) return UNCHANGED_LIST;
+    if (list_dir(a, extdata, "/", 0, &old, &total, why, wn)) return UNCHANGED_LIST;
     for (i = 0; extdata && i < n; i++) {
         int k = files[i].size ? 0 : find_file(old.f, old.n, files[i].path);
         if (k < 0 || (!files[i].size && old.f[k].size)) {

@@ -54,7 +54,7 @@ result_kind_t result_text(const result_t *r, const char *game, int english, char
 /* 1 if r is a successful Upload, Download or switch. */
 int result_ok(const result_t *r);
 
-/* Sync all: "2 envois, 1 récupération, 1 ignoré", only what counts; "Rien à synchroniser." if nothing. */
-void sync_summary(char *out, size_t n, int uploads, int downloads, int failures, int skipped, int english);
+/* Sync all: "2 envois, 1 conflit à régler, 1 non synchronisé", only what counts; "Rien à synchroniser." if nothing. */
+void sync_summary(char *out, size_t n, int uploads, int downloads, int failures, int conflicts, int skipped, int english);
 
 #endif

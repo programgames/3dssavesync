@@ -16,10 +16,10 @@ static void expect(result_t r, int english, result_kind_t kind, const char *text
     }
 }
 
-static void summary(int uploads, int downloads, int failed, int skipped, int english, const char *expected)
+static void summary(int uploads, int downloads, int failed, int conflicts, int skipped, int english, const char *expected)
 {
-    char s[120];
-    sync_summary(s, sizeof s, uploads, downloads, failed, skipped, english);
+    char s[160];
+    sync_summary(s, sizeof s, uploads, downloads, failed, conflicts, skipped, english);
     if (strcmp(s, expected)) {
         printf("FAIL  summary: \"%s\"\n", s);
         failures++;
@@ -47,7 +47,7 @@ int main(void)
     expect(make(RESULT_UPLOAD_CONFLICT, ""), 1, KIND_FAILURE, "Zelda: conflict, the server changed meanwhile.", "");
     r = make(RESULT_UPLOAD_FAILED, URL);
     r.status = 401;
-    expect(r, 0, KIND_FAILURE, "Zelda : envoi impossible. Jeton refusé : copiez le jeton exact du serveur (SELECT).",
+    expect(r, 0, KIND_FAILURE, "Zelda : envoi impossible. Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT).",
            "HTTP 401 \xC2\xB7 https://saves.example.com/saves/AZEP");
     expect(make(RESULT_DOWNLOADED, ""), 0, KIND_SUCCESS, "Zelda : récupéré du serveur.", "");
     r = make(RESULT_DOWNLOAD_FAILED, URL);
@@ -67,7 +67,7 @@ int main(void)
            "Zelda : la sauvegarde de ce jeu ne peut pas être copiée en entier. Il n'est pas synchronisé, sa sauvegarde n'est pas modifiée.",
            "path longer than 100 bytes: d/x");
     expect(make(RESULT_EXTDATA_NOT_SYNCED, "larger than 16 MiB"), 1, KIND_FAILURE,
-           "Zelda: this extra data can't be copied whole. It is not synced, and it is not changed.", "larger than 16 MiB");
+           "Zelda: this data can't be copied whole. It is not synced, and it is not changed. The game's save syncs on its own.", "larger than 16 MiB");
     expect(make(RESULT_OUT_OF_MEMORY, ""), 1, KIND_FAILURE, "Zelda: out of memory, nothing written.", "");
     expect(make(RESULT_OUT_OF_MEMORY, "download: need 33792 KiB, 27000 KiB free"), 0, KIND_FAILURE,
            "Zelda : pas assez de mémoire pour cette sauvegarde. Rien n'a été modifié.", "download: need 33792 KiB, 27000 KiB free");
@@ -83,9 +83,9 @@ int main(void)
     r = make(RESULT_RENAME_FAILED, "sdmc:/roms/gb/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.sav");
     expect(r, 1, KIND_FAILURE, "Zelda: rename failed. Downloaded save: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\xE2\x80\xA6.sav.tmp.", "");
     r = make(RESULT_SWITCHED, "");
-    expect(r, 0, KIND_SUCCESS, "Zelda : se joue maintenant avec le forwarder mGBA.", "");
+    expect(r, 0, KIND_SUCCESS, "Zelda : se lance maintenant depuis l'icône du menu HOME.", "");
     r.program = "open_agb_firm";
-    expect(r, 1, KIND_SUCCESS, "Zelda: now played with open_agb_firm.", "");
+    expect(r, 1, KIND_SUCCESS, "Zelda: now started from the ROM list (open_agb_firm).", "");
     expect(make(RESULT_SWITCH_FAILED, SAV), 0, KIND_FAILURE, "Zelda : changement impossible, rien n'est perdu.", SAV);
     expect(make(RESULT_GB_GBA_ONLY, ""), 0, KIND_INFO, "X : seulement pour les ROM GB et GBA de la carte SD.", "");
     expect(make(RESULT_VC_NEVER_STARTED, ""), 0, KIND_INFO,
@@ -110,7 +110,7 @@ int main(void)
     r.code = RESULT_DUPLICATE;
     r.count = 3;
     expect(r, 1, KIND_FAILURE, "Zelda: 3 ROMs hold this game. Keep one, or add the others to ROM hacks on the PC.", "");
-    expect(make(RESULT_OFFLINE, ""), 0, KIND_FAILURE, "Zelda : serveur non lu. Appuyez sur \xEE\x80\x83 pour réessayer.", "");
+    expect(make(RESULT_OFFLINE, ""), 0, KIND_FAILURE, "Zelda : serveur indisponible. Appuyez sur \xEE\x80\x83 pour réessayer.", "");
     expect(make(RESULT_ALREADY_IN_SYNC, ""), 1, KIND_INFO, "Zelda: already in sync.", "");
 
     if (!result_ok(&(result_t){ .code = RESULT_UPLOADED }) || !result_ok(&(result_t){ .code = RESULT_DOWNLOADED }) ||
@@ -120,9 +120,10 @@ int main(void)
         failures++;
     }
 
-    summary(2, 1, 1, 3, 0, "2 envois, 1 récupération, 1 échec, 3 ignorés");
-    summary(1, 2, 0, 0, 1, "1 upload, 2 downloads");
-    summary(0, 0, 0, 0, 0, "Rien à synchroniser.");
+    summary(2, 1, 1, 1, 3, 0, "2 envois, 1 récupération, 1 échec, 1 conflit à régler, 3 non synchronisés");
+    summary(1, 2, 0, 0, 0, 1, "1 upload, 2 downloads");
+    summary(0, 0, 0, 2, 1, 1, "2 conflicts to resolve, 1 not synced");
+    summary(0, 0, 0, 0, 0, 0, "Rien à synchroniser.");
 
     printf("%s\n", failures ? "FAILED" : "results: OK");
     return failures != 0;

@@ -101,4 +101,7 @@ u32 modal_end(const button_t *b, int n, float gap);
  * goes into the grid of the details; the warning goes into a red band. 1 if A, the named action; 0 if B, Cancel. */
 int confirm(const char *title, const char *subtitle, const char *text, const char *warning, const char *action);
 
+/* As confirm, with a second action on X (other; NULL: none). 1 if A, 2 if X, 0 if B. */
+int confirm_choice(const char *title, const char *subtitle, const char *text, const char *warning, const char *action, const char *other);
+
 #endif
