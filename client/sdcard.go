@@ -202,11 +202,11 @@ func prepareAndRecord(config, root string) (bool, []string) {
 		lines = append(lines, tr("La date de préparation n'a pas pu être notée : ", "Couldn't record the preparation date: ")+cardError(err))
 	}
 	if newest(version, installedVersion(root)) { // .cia not copied: nothing to install
-		return true, append(lines, tr("Remettez la carte dans la 3DS et lancez 3dssavesync : il se connecte tout seul.",
-			"Put the card back in the 3DS and start 3dssavesync. It connects by itself."))
+		return true, append(lines, tr("Éjectez la carte de l'ordinateur, puis remettez-la dans la 3DS et lancez 3dssavesync : il se connecte tout seul.",
+			"Eject the card from the computer, then put it back in the 3DS and start 3dssavesync. It connects by itself."))
 	}
-	return true, append(lines, tr("Remettez la carte dans la 3DS. Dans FBI, ouvrez SD, cias, 3dssavesync.cia et choisissez « Install and delete CIA ». Lancez ensuite 3dssavesync depuis le menu HOME : il se connecte tout seul.",
-		"Put the card back in the 3DS. In FBI, open SD, cias, 3dssavesync.cia and choose \"Install and delete CIA\". Then start 3dssavesync from the HOME Menu. It connects by itself."))
+	return true, append(lines, tr("Éjectez la carte de l'ordinateur, puis remettez-la dans la 3DS. Dans FBI, ouvrez SD, cias, 3dssavesync.cia et choisissez « Install and delete CIA ». Lancez ensuite 3dssavesync depuis le menu HOME : il se connecte tout seul.",
+		"Eject the card from the computer, then put it back in the 3DS. In FBI, open SD, cias, 3dssavesync.cia and choose \"Install and delete CIA\". Then start 3dssavesync from the HOME Menu. It connects by itself."))
 }
 
 // cardError says what happened and what to do, then the technical detail on its own line.

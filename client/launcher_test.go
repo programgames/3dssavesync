@@ -458,11 +458,11 @@ func TestLauncher(t *testing.T) {
 	verify(sha256Hex(current("IRBF")) == sha256Hex(v6), "le serveur a la Sauvegarde du PC")
 	verify(contains(history("IRBF"), sha256Hex(v7)), "la Version de la 3DS reste dans l'Historique")
 
-	t.Log("La 3DS envoie pendant la partie (412), Ne rien faire : rien n'est écrasé")
+	t.Log("La 3DS envoie pendant la partie (412), Décider au prochain lancement : rien n'est écrasé")
 	reset()
 	v8, v9 := byteRange(8, 207), byteRange(9, 208)
 	play = func() { upload3ds("IRBF", v8, v6); write(t, black, v9) }
-	responses = []string{"Ne rien faire"}
+	responses = []string{"Décider au prochain lancement"}
 	run(rom)
 	verify(len(questions) == 1 && strings.Contains(questions[0], "Conflit"), "une question de Conflit après la partie")
 	verify(sha256Hex(current("IRBF")) == sha256Hex(v8), "le serveur garde la Version de la 3DS")
@@ -481,7 +481,7 @@ func TestLauncher(t *testing.T) {
 	t.Log("Sauvegarde tronquée pendant la partie : Conflit, rien n'est envoyé")
 	reset()
 	play = func() { write(t, black, byteRange(1, 100)) }
-	responses = []string{"Ne rien faire"}
+	responses = []string{"Décider au prochain lancement"}
 	run(rom)
 	verify(len(questions) == 1 && strings.Contains(questions[0], "Conflit"), "une question de Conflit")
 	verify(sha256Hex(current("IRBF")) == sha256Hex(v11), "le serveur garde la Version entière")
@@ -590,6 +590,16 @@ func TestLauncher(t *testing.T) {
 	verify(len(questions) == 1 && strings.Contains(questions[0], "Synchronisation impossible"), "question « Synchronisation impossible »")
 	verify(!played, "melonDS non lancé")
 
+	t.Log("Serveur local de ce PC arrêté avant la partie : le message dit comment le redémarrer")
+	reset()
+	stopped := writeConfig(t, filepath.Join(tmp, "cfg-local-arrete", "config.json"), Config{URL: "http://127.0.0.1:1", Token: "x",
+		LocalServer: &LocalServer{Port: 1}, Emulators: map[string]*Emulator{"melonds": {Exe: "inutilise.exe", Saves: map[System]string{"DS": saves}}}})
+	responses = []string{"Non"}
+	realMain([]string{"run", "--config", stopped, rom})
+	verify(len(questions) == 1 && strings.Contains(questions[0], "Le serveur de ce PC est arrêté") && strings.Contains(questions[0], "Enregistrer"),
+		"serveur local arrêté : "+strings.Join(questions, ""))
+	verify(!played, "melonDS non lancé")
+
 	t.Log("Serveur injoignable, Oui : partie, puis simple information")
 	reset()
 	responses = []string{"Oui"}
@@ -629,7 +639,7 @@ func TestLauncher(t *testing.T) {
 	cr := current("GB-POKEMON_RED-91E6")
 	verify(len(cr) == 32768 && sha256Hex(cr) == sha256Hex(sram1), "le serveur a la SRAM seule (32 768 o), sous GB-POKEMON_RED-91E6")
 	verify(played, "mGBA lancé")
-	verify(strings.Join(launchedCommand, "|") == "inutilise.exe|-C|savegamePath="+filepath.Join(tmp, "gb")+"|"+red, "mGBA reçoit le dossier GB et la ROM")
+	verify(strings.Join(launchedCommand, "|") == "inutilise.exe|-C|autoload=0|-C|savegamePath="+filepath.Join(tmp, "gb")+"|"+red, "mGBA reçoit autoload=0, le dossier GB et la ROM")
 
 	t.Log("GB : la Récupération garde le Trailer d'horloge du PC")
 	reset()
@@ -964,7 +974,7 @@ func TestLauncher(t *testing.T) {
 	verify(strings.Join(launchedCommand, "|") == filepath.Join(ra, "retroarch.exe")+"|-L|gambatte_libretro.dll|"+yellow, "RetroArch lancé avec le cœur et la ROM")
 	verify(len(questions) == 0, "aucune question (pas d'état rechargé)")
 
-	t.Log("mGBA autoload=1 : question après une Récupération, rien sinon")
+	t.Log("mGBA autoload=1 : la commande coupe le rechargement (-C autoload=0), donc aucune question après une Récupération")
 	reset()
 	mg := filepath.Join(tmp, "mgba-auto")
 	write(t, filepath.Join(mg, "portable.ini"), nil)
@@ -974,14 +984,9 @@ func TestLauncher(t *testing.T) {
 	sapphire := filepath.Join(tmp, "roms-auto", "Pokemon Saphir.gba")
 	write(t, sapphire, gbaHeader("AXPF"))
 	upload3ds("GBA-AXPF", random(131072, 51), nil)
-	responses = []string{"Ne pas jouer"}
 	realMain([]string{"run", "--config", cfgA, sapphire})
-	verify(len(questions) == 1 && strings.Contains(questions[0], "autoload=0"), "question qui explique autoload")
-	verify(!played, "« Ne pas jouer » : mGBA non lancé")
-	reset()
-	realMain([]string{"run", "--config", cfgA, sapphire})
-	verify(played && len(questions) == 0, "Sauvegarde à jour : pas de question, mGBA lancé")
-	verify(strings.Contains(string(read(filepath.Join(tmp, "cfg-auto", "3dssavesync.log"))), "avertissement : mGBA"), "l'avertissement est écrit dans le journal")
+	verify(played && len(questions) == 0, "Récupération : pas de question, mGBA lancé")
+	verify(strings.HasPrefix(strings.Join(launchedCommand, "|"), filepath.Join(mg, "mGBA.exe")+"|-C|autoload=0|"), "mGBA lancé avec -C autoload=0 : "+strings.Join(launchedCommand, "|"))
 
 	t.Log("Émulateur personnalisé : commande avec {rom} et {sauvegardes} ; aucune sauvegarde après la partie : avertissement")
 	reset()
@@ -997,8 +1002,9 @@ func TestLauncher(t *testing.T) {
 	reset()
 	play = func() { write(t, filepath.Join(savesP, "Pokemon Rubis.srm"), random(131072, 60)) }
 	realMain([]string{"run", "--config", cfgP, ruby})
-	verify(len(notifications) == 0 && sha256Hex(current("GBA-AXVF")) == sha256Hex(read(filepath.Join(savesP, "Pokemon Rubis.srm"))),
-		"sauvegarde écrite pendant la partie : envoyée, aucun avertissement")
+	verify(len(notifications) == 1 && strings.Contains(notifications[0], "Sauvegarde envoyée : Pokemon Rubis") &&
+		sha256Hex(current("GBA-AXVF")) == sha256Hex(read(filepath.Join(savesP, "Pokemon Rubis.srm"))),
+		"sauvegarde écrite pendant la partie : envoyée, une seule notification qui le dit : "+strings.Join(notifications, " / "))
 
 	t.Logf("%d vérifications", checks)
 }

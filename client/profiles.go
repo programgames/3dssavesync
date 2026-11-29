@@ -13,12 +13,13 @@ import (
 )
 
 type Profile struct {
-	Systems      []System                                                   // nil: the ones of the configuration (RetroArch cores, folders of a custom Profile)
-	Ext          string                                                     // extension of the Save; default .sav
-	InternalName bool                                                       // ROM in an archive: Save named after the inner file (melonDS), else after the archive
-	Args         func(e *Emulator, system System, rom, dir string) []string // empty rom: emulator with no game (launch)
-	Dir          func(e *Emulator, system System, rom string) string        // setting of the emulator; "" = unknown
-	Autoload     func(e *Emulator) string                                   // hint if a save state is reloaded at start
+	Systems        []System                                                   // nil: the ones of the configuration (RetroArch cores, folders of a custom Profile)
+	Ext            string                                                     // extension of the Save; default .sav
+	InternalName   bool                                                       // ROM in an archive: Save named after the inner file (melonDS), else after the archive
+	Args           func(e *Emulator, system System, rom, dir string) []string // empty rom: emulator with no game (launch)
+	Dir            func(e *Emulator, system System, rom string) string        // setting of the emulator; "" = unknown
+	Autoload       func(e *Emulator) string                                   // hint if a save state is reloaded at start
+	NoAutoloadArgs bool                                                       // Args turn that reload off: no hint before a game started by 3dssavesync
 }
 
 var profiles = map[string]Profile{
@@ -35,19 +36,23 @@ var profiles = map[string]Profile{
 	},
 	"mgba": {
 		Systems: []System{"GB", "GBA"},
+		// autoload=0: a save state reloaded at start would replace the save just downloaded. -C overrides the option
+		// for this run only (mGBA reads the overrides first, src/core/config.c); never --config (mGBA quits).
 		Args: func(_ *Emulator, _ System, rom, dir string) []string {
-			if dir == "" {
-				return romArgs(rom)
+			a := []string{"-C", "autoload=0"}
+			if dir != "" {
+				a = append(a, "-C", "savegamePath="+dir)
 			}
-			return append([]string{"-C", "savegamePath=" + dir}, romArgs(rom)...) // never --config (mGBA quits)
+			return append(a, romArgs(rom)...)
 		},
+		NoAutoloadArgs: true,
 		Dir: func(e *Emulator, _ System, _ string) string {
 			return setting(configMGBA(e), "ports.qt", "savegamePath")
 		},
 		Autoload: func(e *Emulator) string {
 			f := configMGBA(e)
 			if f != "" && read1(f, "ports.qt", "autoload") != "0" { // absent = on (mGBA default)
-				return tr("mGBA recharge automatiquement l'état du slot 0 au lancement. Mettez autoload=0 dans ", "mGBA automatically reloads the slot 0 save state at launch. Set autoload=0 in ") + f + "."
+				return tr("Quand vous ouvrez mGBA vous-même, il recharge l'état du slot 0 au lancement et peut remplacer une sauvegarde reçue du serveur (les jeux lancés par 3dssavesync ne sont pas concernés). Mettez autoload=0 dans ", "When you open mGBA yourself, it reloads the slot 0 save state at launch and can replace a save received from the server (games started by 3dssavesync are not affected). Set autoload=0 in ") + f + "."
 			}
 			return ""
 		},

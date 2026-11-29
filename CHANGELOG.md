@@ -10,6 +10,11 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ### Changed
 
+- **PC: clearer texts for a first-time user.** The settings page calls the ROM field **Games folder (advised)** and says what it is for (automatic sync, "Sync all", shortcuts). The server choice marks **Local server on this PC (advised)** and **Personal server (advanced)**, and explains the token and the Windows firewall question. **Checks** ends with **Every day**: how to play on the PC and on the 3DS. **ROM hacks** says to keep the same ROM file name on the SD card. The Conflict window says where the other version stays, and its second button is now **Decide at the next start**. "Repair frontends" is now **Set up LaunchBox and ES-DE**, and the page says what a frontend is. The SD card steps say to eject the card first. Errors point to the **Games** part of the settings, not to "the History".
+- **PC: mGBA no longer reloads a save state over a downloaded save.** 3dssavesync starts mGBA with `-C autoload=0`, so the warning window after a download is gone. A game you open in mGBA yourself still follows your mGBA setting.
+- **PC: a stopped local server is said plainly.** When the icon near the clock was closed, a game start says "This PC's server is stopped" and how to start it again. The icon menu now reads **Quit (stops the local server)**.
+- **PC: a notification says when a save went up after a game** ("Save uploaded: Pokémon Emerald").
+- **PC: "Same game, use this ROM".** When another ROM of an already synced game starts (a revision, a translation patch), the question now offers to use it with the same save, besides **Sync separately** for a ROM hack.
 - **3DS: downloading a save offers its extra data too, and the reverse.** After you download "Pokémon Omega Ruby", the app asks if you also want "Pokémon Omega Ruby (data)" when it is To download. A game may compare its save and its extra data, so both should come from the same time. You can say no.
 - **PC: an original ROM next to its modified copy no longer blocks "Sync all".** When two ROMs of the games folders contain the same game, the one already synced on this PC (the one you start from your frontend) syncs, and the other is skipped. Before, neither synced. If none of them was synced yet, nothing changes: neither syncs, and the message asks you to keep one.
 

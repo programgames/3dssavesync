@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/sha256"
 	"crypto/tls"
 	"encoding/hex"
@@ -173,6 +174,7 @@ type Client struct {
 	romOf      map[string]string // Key -> ROM of this launch, kept with the Base (ADR 0014)
 	downloaded bool              // a Version arrived from the server for this Client
 	batch      *syncCount        // Sync all: outcomes counted, and a Conflict is skipped (no window)
+	uploaded   []string          // names of the games uploaded (play: said after the game)
 }
 
 // syncCount counts the outcomes of a Sync all. conflicts: names of the games left in Conflict.
@@ -541,8 +543,8 @@ func (c *Client) downloadArchive(j *Game, l *Local, srv *Version, o []byte) (err
 		}
 	}
 	if err != nil {
-		return fmt.Errorf(tr("la version du serveur est endommagée, votre sauvegarde n'a pas été remplacée. Restaurez une version précédente dans l'Historique\n%w",
-			"the server version is damaged, so your save wasn't replaced. Restore an earlier version in the History\n%w"), err)
+		return fmt.Errorf(tr("la version du serveur est endommagée, votre sauvegarde n'a pas été remplacée. Restaurez une version précédente dans les réglages, partie Jeux\n%w",
+			"the server version is damaged, so your save wasn't replaced. Restore an earlier version in the settings, Games part\n%w"), err)
 	}
 	if i, err := os.Stat(j.File); err != nil || !i.IsDir() {
 		return errNeverStarted
@@ -737,17 +739,17 @@ func resolveConflict(j *Game, l *Local, srv *Version, remote []byte, after bool)
 	text := fmt.Sprintf(tr("Conflit sur %s\n\n"+
 		"La sauvegarde a changé sur ce PC et sur le serveur depuis la dernière synchronisation. Laquelle garder ?\n\n"+
 		"PC : %s\nServeur : %s\n\n"+
-		"Rien n'est perdu : l'autre version est gardée.",
+		"Rien n'est perdu : une version du serveur écartée reste dans son historique (réglages, partie Jeux), et celle du PC est d'abord copiée dans le dossier « copies ».",
 		"Conflict on %s\n\n"+
 			"The save changed on this PC and on the server since the last sync. Which one do you want to keep?\n\n"+
 			"PC: %s\nServer: %s\n\n"+
-			"Nothing is lost: the other version is kept."),
+			"Nothing is lost: a server version left aside stays in its history (settings, Games part), and the PC one is first copied to the \"copies\" folder."),
 		j.Name, pc, online)
 	server, pc := tr("Prendre celle du serveur", "Use server save"), tr("Garder celle du PC", "Keep PC save")
 	noPlay := tr("Ne pas jouer", "Don't play")
 	var choice string
 	if after {
-		choice = ask(text, []string{pc, tr("Ne rien faire", "Do nothing")})
+		choice = ask(text, []string{pc, tr("Décider au prochain lancement", "Decide at the next start")})
 	} else {
 		choice = ask(text, []string{server, pc, noPlay})
 	}
@@ -843,6 +845,9 @@ func (c *Client) syncGame(j *Game, after bool) (cancelled bool, err error) {
 			if ok, err := c.upload(j, l, srv); ok || err != nil {
 				if err == nil && c.batch != nil {
 					c.batch.uploaded++
+				}
+				if err == nil {
+					c.uploaded = append(c.uploaded, cmp.Or(j.Name, j.Key))
 				}
 				return false, err
 			}

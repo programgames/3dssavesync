@@ -328,7 +328,7 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
 
   <section data-page="emulateurs">
     <div class="entete"><h1 class="normal">{{t "Émulateurs" "Emulators"}}</h1><h1 class="seul-assistant">{{t "Émulateurs et frontends" "Emulators and frontends"}}</h1>
-      <p>{{t "Sauvegardes : laissez vide ou gardez la valeur proposée pour suivre le réglage de l'émulateur. ROM : sert seulement aux raccourcis, qui synchronisent tous les jeux. Plusieurs dossiers : séparez-les par « ; »." "Saves: leave empty or keep the suggested value to follow the emulator's setting. ROMs: only used by shortcuts, which sync all games. Several folders: separate them with a semicolon (;)."}}</p></div>
+      <p>{{t "Sauvegardes : laissez vide ou gardez la valeur proposée pour suivre le réglage de l'émulateur. Dossier de jeux : conseillé, il sert à la synchronisation automatique, à « Tout synchroniser » et aux raccourcis. Plusieurs dossiers : séparez-les par « ; »." "Saves: leave empty or keep the suggested value to follow the emulator's setting. Games folder: advised, it is used by the automatic sync, \"Sync all\" and the shortcuts. Several folders: separate them with a semicolon (;)."}}</p></div>
     <div class="groupe">
       <div id="emulateurs"></div>
       <div id="videEmus" class="vide masque"><h3 id="videTitre"></h3><p class="doux" id="videTexte"></p></div>
@@ -354,18 +354,19 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
       <p class="seul-assistant">{{t "Synchronise vos sauvegardes DS, GB, GBA et 3DS entre la 3DS et ce PC. Choisissez d'abord où elles sont gardées." "Syncs your DS, GB, GBA and 3DS saves between the 3DS and this PC. First, choose where they're kept."}}</p></div>
     <div class="groupe">
       <div class="choix-serveur" role="radiogroup" aria-label="{{t "Type de serveur" "Server type"}}">
-        <label><input type="radio" name="type" value="perso"><span><b>{{t "Serveur personnel" "Personal server"}}</b><span class="legende">{{t "Pour synchroniser de n'importe où (Docker, adresse https://…)." "Sync from anywhere (Docker, https://… address)."}}</span></span></label>
-        <label><input type="radio" name="type" value="local"><span><b>{{t "Serveur local sur ce PC" "Local server on this PC"}}</b><span class="legende">{{t "Rien à installer, synchronisation à la maison quand le PC est allumé." "Nothing to install, syncs at home while the PC is on."}}</span></span></label>
+        <label><input type="radio" name="type" value="perso"><span><b>{{t "Serveur personnel (avancé)" "Personal server (advanced)"}}</b><span class="legende">{{t "Un serveur que vous avez déjà installé (Docker, adresse https://…), pour synchroniser de n'importe où." "A server you already set up (Docker, https://… address), to sync from anywhere."}}</span></span></label>
+        <label><input type="radio" name="type" value="local"><span><b>{{t "Serveur local sur ce PC (conseillé)" "Local server on this PC (advised)"}}</b><span class="legende">{{t "Rien à installer, synchronisation à la maison quand le PC est allumé." "Nothing to install, syncs at home while the PC is on."}}</span></span></label>
       </div>
       <div id="perso" class="zone">
         <div class="champ"><label class="titre" for="url">{{t "Adresse du serveur" "Server address"}}</label><input type="text" id="url" placeholder="https://saves.example.com" autocomplete="off"></div>
-        <div class="champ"><label class="titre" for="jeton">{{t "Jeton" "Token"}}</label><input type="password" id="jeton" autocomplete="off">
+        <div class="champ"><label class="titre" for="jeton">{{t "Jeton (mot de passe du serveur)" "Token (the server password)"}}</label><input type="password" id="jeton" autocomplete="off">
           <p class="legende masque" id="jetonAide">{{t "Laissez vide pour garder le jeton enregistré." "Leave empty to keep the saved token."}}</p></div>
         <div class="ligne-test"><button type="button" id="tester">{{t "Tester la connexion" "Test the connection"}}</button><span id="test" role="status"></span></div>
       </div>
       <div id="local" class="zone masque">
         <div class="champ"><label class="titre" for="port">Port</label><input type="number" id="port" class="court" min="1" max="65535"></div>
         <p class="legende" style="margin-top:var(--e2)">{{t "Après l'enregistrement, cette page affiche l'adresse et le jeton à entrer sur la 3DS, et peut les écrire sur sa carte SD." "Once you save, this page shows the address and token for the 3DS, and can write them to its SD card."}}</p>
+        <p class="legende">{{t "Si Windows demande d'autoriser 3dssavesync sur le réseau, acceptez pour les réseaux privés : la 3DS doit pouvoir joindre ce PC." "If Windows asks to allow 3dssavesync on the network, allow it for private networks: the 3DS must be able to reach this PC."}}</p>
         <p class="message alerte compact">{{t "N'ouvrez jamais ce port sur Internet depuis votre box : la connexion n'est pas chiffrée." "Never open this port to the Internet on your router: the connection isn't encrypted."}}</p>
       </div>
     </div>
@@ -425,6 +426,7 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
     </div>
     <div class="groupe">
       <h2>{{t "Frontends" "Frontends"}}</h2>
+      <p class="legende">{{t "Un frontend affiche votre collection de jeux et lance l'émulateur, par exemple LaunchBox ou ES-DE. 3dssavesync se place entre les deux pour synchroniser chaque partie." "A frontend shows your game collection and starts the emulator, for example LaunchBox or ES-DE. 3dssavesync goes between them to sync each game session."}}</p>
       <div class="reglage large masque" id="lb">
         <div class="champ"><label class="titre" for="launchbox">{{t "Dossier de LaunchBox (laissez vide sans LaunchBox)" "LaunchBox folder (leave empty if you don't use it)"}}</label><input type="text" id="launchbox">
           <p class="legende">{{t "3dssavesync ajoute un émulateur « … (3dssavesync) » et le met par défaut. Votre émulateur d'origine reste en place. Fermez LaunchBox avant d'enregistrer." "3dssavesync adds a \"… (3dssavesync)\" emulator and makes it the default. Your original emulator stays as it is. Close LaunchBox before saving."}}</p>
@@ -435,8 +437,8 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
         <input type="checkbox" class="interrupteur" id="esde" aria-label="{{t "Configurer ES-DE" "Set up ES-DE"}}">
       </div>
       <div class="reglage normal">
-        <div class="texte"><b>{{t "Réparer les frontends" "Repair frontends"}}</b><span class="legende">{{t "Remet 3dssavesync par défaut dans LaunchBox et ES-DE. Fermez-les d'abord." "Makes 3dssavesync the default again in LaunchBox and ES-DE. Close them first."}}</span></div>
-        <button type="button" id="reparer">{{t "Réparer les frontends" "Repair frontends"}}</button>
+        <div class="texte"><b>{{t "Configurer LaunchBox et ES-DE" "Set up LaunchBox and ES-DE"}}</b><span class="legende">{{t "Remet 3dssavesync par défaut dans LaunchBox et ES-DE. Fermez-les d'abord." "Makes 3dssavesync the default again in LaunchBox and ES-DE. Close them first."}}</span></div>
+        <button type="button" id="reparer">{{t "Configurer LaunchBox et ES-DE" "Set up LaunchBox and ES-DE"}}</button>
       </div>
     </div>
     <div class="groupe">
@@ -496,7 +498,7 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
 
   <section id="sectionHacks" class="masque" data-page="hacks">
     <div class="entete"><h1>{{t "ROM hacks" "ROM hacks"}}</h1>
-      <p>{{t "Un ROM hack garde souvent le code du jeu d'origine, et 3dssavesync risque de les confondre. Ajoutez ici la ROM du hack pour lui donner sa propre sauvegarde. Pour la 3DS, préparez ensuite de nouveau la carte SD." "A ROM hack often keeps the original game's code, so 3dssavesync could mix them up. Add the hack ROM here to give it its own save. For the 3DS, prepare the SD card again afterwards."}}</p></div>
+      <p>{{t "Un ROM hack (jeu modifié par des fans) garde souvent le code du jeu d'origine, et 3dssavesync risque de les confondre. Ajoutez ici la ROM du hack pour lui donner sa propre sauvegarde. Pour la 3DS, préparez ensuite de nouveau la carte SD, et gardez sur la carte le même nom de fichier de ROM que sur ce PC : la 3DS reconnaît le hack par ce nom." "A ROM hack (a game modified by fans) often keeps the original game's code, so 3dssavesync could mix them up. Add the hack ROM here to give it its own save. For the 3DS, prepare the SD card again afterwards, and keep the same ROM file name on the card as on this PC: the 3DS knows the hack by this name."}}</p></div>
     <div class="groupe">
       <div class="ajout-hack">
         <div><span class="titre">{{t "ROM du hack" "Hack ROM"}}</span>
@@ -520,6 +522,12 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
         <ul id="listeBons" class="verifs"></ul>
       </details>
     </div>
+    <div class="groupe">
+      <h2>{{t "Au quotidien" "Every day"}}</h2>
+      <p>{{t "Sur le PC : lancez vos jeux depuis votre frontend ou les raccourcis 3dssavesync. Quand vous fermez l'émulateur, la sauvegarde part toute seule." "On the PC: start your games from your frontend or the 3dssavesync shortcuts. When you close the emulator, the save goes up by itself."}}</p>
+      <p>{{t "Un jeu ouvert directement dans l'émulateur se synchronise aussi avec l'icône près de l'horloge, si elle est active. Mais les nouvelles versions du serveur arrivent alors toutes les 15 minutes : le frontend est plus sûr." "A game opened directly in the emulator also syncs with the icon near the clock, if it is on. But new versions from the server then arrive every 15 minutes: the frontend is safer."}}</p>
+      <p>{{t "Sur la 3DS : ouvrez 3dssavesync avant et après chaque partie, puis appuyez sur START pour tout synchroniser." "On the 3DS: open 3dssavesync before and after you play, then press START to sync everything."}}</p>
+    </div>
     <p><button type="button" class="discret" id="reverifier">{{t "Vérifier de nouveau" "Check again"}}</button></p>
   </section>
 </main>
@@ -536,11 +544,11 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
 <script>
 const T = {
   rom: {{t "à côté de la ROM" "next to the ROM"}},
-  roms: {{t "dossier des ROM" "ROM folder"}},
+  roms: {{t "dossier de jeux" "games folder"}},
   sdmc: {{t "dossier sdmc (obligatoire)" "sdmc folder (required)"}},
   colSav: {{t "Sauvegardes" "Saves"}},
   colSdmc: {{t "Sauvegardes (sdmc)" "Saves (sdmc)"}},
-  colRom: {{t "ROM (facultatif)" "ROMs (optional)"}},
+  colRom: {{t "Dossier de jeux (conseillé)" "Games folder (advised)"}},
   attente: {{t "Patientez…" "Please wait…"}},
   fini: {{t "Terminé." "Done."}},
   ferme: {{t "Vous pouvez fermer cet onglet." "You can close this tab."}},
@@ -575,7 +583,7 @@ const T = {
   colonnes: [{{t "Date" "Date"}}, {{t "Appareil" "Device"}}, {{t "Taille" "Size"}}, {{t "Partie" "Play time"}}, ""],
   sur3DS: {{t "Entrez-les sur la 3DS (3dssavesync, touche SELECT), ou écrivez-les sur sa carte SD plus bas" "Enter these on the 3DS (3dssavesync, SELECT button), or write them to its SD card below"}},
   adresse: {{t "Serveur" "Server"}},
-  jeton: {{t "Jeton" "Token"}},
+  jeton: {{t "Jeton (mot de passe du serveur)" "Token (the server password)"}},
   copier: {{t "Copier" "Copy"}},
   copie: {{t "Copié." "Copied."}},
   autres: {{t "Si la 3DS ne se connecte pas, essayez ces adresses" "If the 3DS can't connect, try these addresses"}},
