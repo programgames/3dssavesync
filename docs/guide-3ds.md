@@ -116,7 +116,7 @@ Every 3DS game with a save is synced: installed games and the game card in the s
 - The 8 Pokémon games (X, Y, Omega Ruby, Alpha Sapphire, Sun, Moon, Ultra Sun, Ultra Moon) sync their `main` file, as before.
 - Every other game syncs all the files of its save at once, as one archive. A save larger than 16 MB, or with a file path longer than 100 characters, stays **Not synced**, with the reason under the game. Nothing in it is changed.
 - Super Mario Maker is never synced: its save works only on the console that made it.
-- Extra data (extdata) is synced too, as a separate line: "Pokémon X (data)". Some games keep ghosts, photos or unlocked content there, outside their save. Several games can share one extra data (Pokémon X and Y): it then has one line, with the name of the first game. It syncs while at least one of its games is on. A game that never made extra data has no such line. The limits of a save apply (16 MB, paths of 100 characters). NetPass extra data (SpotPass downloads) is never synced.
+- Extra data (extdata) is synced too, as a separate line: "Pokémon X (data)". Some games keep ghosts, photos or unlocked content there, outside their save. Several games can share one extra data (Pokémon X and Y): it then has one line, with the name of the first game. It syncs while at least one of its games is on. When you download a save with **A**, the app offers to download its extra data too if it is To download, and the reverse. A game that never made extra data has no such line. The limits of a save apply (16 MB, paths of 100 characters). NetPass extra data (SpotPass downloads) is never synced.
 - Virtual Console games are in the **GB** tab ([below](#virtual-console-games-game-boy-game-boy-color)), not here.
 
 To turn a game off:
