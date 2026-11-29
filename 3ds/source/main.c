@@ -50,6 +50,7 @@ typedef struct {
     u64 title;      /* 3DS and GB Virtual Console: title ID; 0 for a ROM */
     FS_MediaType media; /* 3DS: SD or game card */
     u32 extdata;    /* 3DS extra data (ADR 0031): its ID, Key 3DSX-; title and media: its first game (name, icon). 0: a save */
+    u32 save_extdata; /* 3DS save: the ID of its extra data, 0 none (a Download of one offers the other) */
     char name[256];  /* ROM name without extension = name of the .sav */
     char short_name[48]; /* for display only: "Pokemon Diamant" */
     int rom_count;
@@ -459,14 +460,13 @@ static void migrate_titles(const u64 *ids, const FS_MediaType *medias, int n)
 /* Extra data of the 3DS game id just listed (ADR 0031): one entry per extdata ID, which several games may share (Pokémon X
  * and Y); the first game listed gives its name and icon. An extdata is listed while one of its games is on, and only if
  * it exists: it is never created here. */
-static void scan_extdata(u64 id, FS_MediaType media, const char *name)
+static void scan_extdata(u32 e, u64 id, FS_MediaType media, const char *name)
 {
     const char *suffix = T(" (données)", " (data)");
     const int l = (int)strlen(suffix);
-    u32 e;
     game_t *j;
     int k;
-    if (skipped_extdata(id) || !(e = title_extdata_id(id))) return;
+    if (!e) return;
     for (k = 0; k < game_count && games[k].extdata != e; k++);
     if (k < game_count || !(j = new_game())) return;
     j->title = id;
@@ -516,8 +516,9 @@ static void scan_3ds(void)
         else key_3dsa(j->title, j->key);
         snprintf(j->name, sizeof j->name, "%s", name);
         snprintf(j->short_name, sizeof j->short_name, "%.47s", name);
+        j->save_extdata = skipped_extdata(ids[i]) ? 0 : title_extdata_id(ids[i]);
         game_count++;
-        scan_extdata(ids[i], medias[i], name);
+        scan_extdata(j->save_extdata, ids[i], medias[i], name);
     }
     free(ids);
     free(medias);
@@ -2147,31 +2148,61 @@ static result_t transfer(game_t *j, int upload)
     return awake_transfer(j, upload);
 }
 
+/* The question before a Download: both versions, and the overwrite if the 3DS has one. note: a first paragraph, or "". */
+static int ask_download(game_t *j, const char *title, const char *note)
+{
+    char q[700], srv[200], loc[200], t[80];
+    progress_t p;
+    int has_server_progress = server_progress(j, &p);
+    server_text(j, srv, sizeof srv);
+    local_text(j, loc, sizeof loc);
+    if (has_server_progress) progress_text(&p, t, sizeof t);
+    snprintf(q, sizeof q, "%s%s\t%s%s%s\n%s\t%s", note, T("Sur le serveur", "On the server"), srv, has_server_progress ? "\n\t" : "", has_server_progress ? t : "", T("Sur la 3DS", "On the 3DS"), loc);
+    return confirm(title, j->short_name, q, j->has_local ? T("La sauvegarde de la 3DS sera remplacée, après une copie de sécurité.", "The 3DS save will be replaced, after a backup.") : NULL,
+                   T("Récupérer", "Download"));
+}
+
+/* The save and the extra data of one 3DS game (ADR 0031): a game may compare them, so they come back from the same time. */
+static int same_game(const game_t *a, const game_t *b)
+{
+    if (a == b || a->system != SYS_3DS || b->system != SYS_3DS) return 0;
+    return a->extdata ? !b->extdata && b->save_extdata == a->extdata : b->extdata && b->extdata == a->save_extdata;
+}
+
+/* After a Download of j: each other half of its game that is To download, with its own question (Pokémon X and Y share
+ * one extra data: two saves). */
+static void offer_other_half(const game_t *j)
+{
+    int i;
+    for (i = 0; i < game_count; i++) {
+        game_t *o = &games[i];
+        result_t r;
+        if (!same_game(j, o) || o->status != STATUS_TO_DOWNLOAD ||
+            !ask_download(o, T("Récupérer aussi la version du serveur ?", "Download the server version of this too?"),
+                          j->extdata ? T("Cette sauvegarde va avec les données que vous venez de récupérer.\n\n", "This save goes with the data you just downloaded.\n\n")
+                                     : T("Ces données vont avec la sauvegarde que vous venez de récupérer.\n\n", "This data goes with the save you just downloaded.\n\n")))
+            continue;
+        r = transfer(o, 0);
+        show_result(&r, o);
+        read_local(o);
+    }
+}
+
 /* A on a Game: its action, with a confirmation before any overwrite. 1 if an action was tried. */
 static int act(game_t *j)
 {
-    char q[500], srv[200], loc[200], t[80];
+    char srv[200], loc[200], t[80];
     progress_t p;
-    int done = 0;
+    int done = 0, download = 0;
     result_t r = make_result(RESULT_NONE, NULL);
     switch (j->status) {
     case STATUS_TO_UPLOAD:
         r = transfer(j, 1);
         done = 1;
         break;
-    case STATUS_TO_DOWNLOAD: {
-        int has_server_progress;
-        has_server_progress = server_progress(j, &p);
-        server_text(j, srv, sizeof srv);
-        local_text(j, loc, sizeof loc);
-        if (has_server_progress) progress_text(&p, t, sizeof t);
-        snprintf(q, sizeof q, "%s\t%s%s%s\n%s\t%s", T("Sur le serveur", "On the server"), srv, has_server_progress ? "\n\t" : "", has_server_progress ? t : "", T("Sur la 3DS", "On the 3DS"), loc);
-        if ((done = confirm(T("Récupérer la version du serveur ?", "Download the server version?"), j->short_name, q,
-                              j->has_local ? T("La sauvegarde de la 3DS sera remplacée, après une copie de sécurité.", "The 3DS save will be replaced, after a backup.") : NULL,
-                              T("Récupérer", "Download"))))
-            r = transfer(j, 0);
+    case STATUS_TO_DOWNLOAD:
+        if ((done = download = ask_download(j, T("Récupérer la version du serveur ?", "Download the server version?"), ""))) r = transfer(j, 0);
         break;
-    }
     case STATUS_CONFLICT: {
         u32 k;
         const button_t b = { KEY_B, T("Ne rien faire", "Do nothing"), 1 };
@@ -2206,7 +2237,7 @@ static int act(game_t *j)
         } while (!(k & (KEY_A | KEY_X | KEY_B)));
         done = (k & (KEY_A | KEY_X)) != 0;
         if (k & KEY_A) r = transfer(j, 1);
-        else if (k & KEY_X) r = transfer(j, 0);
+        else if ((download = (k & KEY_X) != 0)) r = transfer(j, 0);
         else r = make_result(RESULT_CONFLICT_LEFT, NULL);
         break;
     }
@@ -2234,6 +2265,7 @@ static int act(game_t *j)
     }
     if (r.code != RESULT_NONE) show_result(&r, j); /* cancelled: the band keeps its previous message */
     if (done) read_local(j);
+    if (download && result_ok(&r)) offer_other_half(j);
     return done;
 }
 

@@ -17,7 +17,7 @@ Some 3DS games keep data outside their save archive, in their **Extra data** (ex
 - **PC and Android, write.** As ADR 0028 for a save archive: backup copy (`.tar`), each file through a checked temporary file, read back. Files absent from the version: the PC moves them to the backup folder (never deleted); Android refuses the download, as for every archive (ADR 0026). `metadata`, `icon` and `boss/` are never touched. If `user/` is missing, the extdata is Not synced: the user starts the game once in Azahar.
 - **Name on the server.** The 3DS sends the name of the first game of the extdata, with " (données)" / " (data)"; PC and Android send the same for a mapped game, else `Extdata <ID>`.
 - **Reinstalled game (ADR 0027).** When the install date of a game changes, the 3DS removes the Base of its extdata too: a reinstall may have reset it, and a silent Upload would replace the server's. An extdata equal to the server's stays In sync.
-- **State.** The shared State rule (`docs/design.md`), without its size check since ADR 0033. A game's save and its extdata are two Keys: each can be In sync, To upload, To download or a Conflict on its own.
+- **State.** The shared State rule (`docs/design.md`), without its size check since ADR 0033. A game's save and its extdata are two Keys: each can be In sync, To upload, To download or a Conflict on its own. After a Download of one with A (To download, or the server version of a Conflict), the 3DS offers each other half of the game that is To download, with its own question: an extdata shared by Pokémon X and Y offers both saves.
 
 ## Rejected options
 

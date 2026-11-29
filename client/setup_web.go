@@ -514,9 +514,9 @@ func preview(x WebEmu) map[string]string {
 	}
 	s := x.Systems[0]
 	examples := map[System]string{DS: "Pokemon Platine.nds", GB: "Pokemon Cristal.gbc", GBA: "Pokemon Emeraude.gba", N3DS: "Pokemon X.3ds"}
-	romsDir := s.Roms
-	if romsDir == "" {
-		romsDir = filepath.Join(home(), "roms")
+	romsDir := filepath.Join(home(), "roms")
+	if f := romFolders(s.Roms); len(f) > 0 {
+		romsDir = f[0]
 	}
 	rom := filepath.Join(romsDir, examples[s.System])
 	if x.Custom {

@@ -94,15 +94,17 @@ func (s *Session) serverGames(names map[string]string) ([]HistoryGame, error) {
 func romNames(cfg *Config) map[string]string {
 	m := map[string]string{}
 	for _, e := range cfg.Emulators {
-		for _, root := range e.Roms {
-			filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-				if err == nil && !d.IsDir() {
-					if r, err := readRom(path); err == nil && r.Key != "" && m[r.Key] == "" {
-						m[r.Key] = r.Name
+		for _, roms := range e.Roms {
+			for _, root := range romFolders(roms) {
+				filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+					if err == nil && !d.IsDir() {
+						if r, err := readRom(path); err == nil && r.Key != "" && m[r.Key] == "" {
+							m[r.Key] = r.Name
+						}
 					}
-				}
-				return nil
-			})
+					return nil
+				})
+			}
 		}
 	}
 	return m
