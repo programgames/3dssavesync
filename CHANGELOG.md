@@ -4,6 +4,8 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-11-29
+
 ### Added
 
 - **PC: several games folders for one console.** In Emulators, the games folder now accepts several folders separated by a semicolon, for example `D:\Roms\gb;D:\Roms\gbc`. Game Boy games in one folder and Game Boy Color games in another now both sync with "Sync all" and the automatic sync.
@@ -271,7 +273,8 @@ First release under the name 3dssavesync.
 - A local server built into the PC program, or your own Docker server with automatic HTTPS.
 - A 3DS app for DS, Game Boy, GBA and native 3DS games, in French and English.
 
-[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.13.2...HEAD
+[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.14.0...HEAD
+[3.14.0]: https://github.com/programgames/3dssavesync/compare/v3.13.2...v3.14.0
 [3.13.2]: https://github.com/programgames/3dssavesync/compare/v3.13.1...v3.13.2
 [3.13.1]: https://github.com/programgames/3dssavesync/compare/v3.13.0...v3.13.1
 [3.13.0]: https://github.com/programgames/3dssavesync/compare/v3.12.0...v3.13.0
