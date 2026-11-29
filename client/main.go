@@ -369,7 +369,7 @@ func cmdRun(config, asked, rom string, rest []string) (int, error) {
 		notify(fmt.Sprintf(tr("Jeu lancé sans synchronisation : 3dssavesync ne sait pas lire ce format de ROM (%s). Utilisez une ROM .zip ou non compressée.",
 			"Game started without syncing: 3dssavesync can't read this ROM format (%s). Use a .zip or uncompressed ROM."), strings.ToLower(filepath.Ext(rom))))
 	}
-	return c.play(games, command, hint(e, p))
+	return c.play(games, command, launchHint(e, p))
 }
 
 // hint names the setting that loads a save state at start: it can replace a downloaded Version with older progress.
@@ -378,6 +378,14 @@ func hint(e *Emulator, p Profile) string {
 		return ""
 	}
 	return p.Autoload(e)
+}
+
+// launchHint is hint for a game started by 3dssavesync: none when the launch arguments turn the reload off (mGBA).
+func launchHint(e *Emulator, p Profile) string {
+	if p.NoAutoloadArgs {
+		return ""
+	}
+	return hint(e, p)
 }
 
 func cmdLaunch(config, name string) (int, error) {
@@ -419,7 +427,7 @@ func cmdLaunch(config, name string) (int, error) {
 			"%s is opening without sync because 3dssavesync doesn't know your %s games folder. "+
 				"Start your games from your frontend, or add this folder in the settings."), e.process(), strings.Join(noRoms, ", ")))
 	}
-	return c.play(games, e.command(p, "", "", dir), hint(e, p))
+	return c.play(games, e.command(p, "", "", dir), launchHint(e, p))
 }
 
 // syncAll runs a Sync of every game of the configured emulators (Sync all: settings page, tray menu). Returns the
@@ -745,6 +753,7 @@ func (c *Client) extdata3DS(sdmc string, names map[string]string) []*Game {
 func (c *Client) play(games []*Game, command []string, hint string) (int, error) {
 	c.resume() // same pass as the pre-game Sync: network down = a single timeout
 	var failures []string
+	localStopped := false // the local Server of this PC refused the connection: its process is not running
 	for _, j := range games {
 		cancelled, err := c.syncGame(j, false)
 		if cancelled {
@@ -752,10 +761,17 @@ func (c *Client) play(games []*Game, command []string, hint string) (int, error)
 		}
 		if err != nil {
 			c.log(j.Key + " avant : " + err.Error())
+			if cause, _ := netFailure(err); cause == refused && c.cfg.LocalServer != nil {
+				localStopped = true
+			}
 			if failures = addFailure(failures, j, err); end(err) {
 				break
 			}
 		}
+	}
+	if localStopped {
+		failures = []string{tr("Le serveur de ce PC est arrêté : l'icône près de l'horloge a peut-être été fermée. Pour le redémarrer, ouvrez les réglages de 3dssavesync et cliquez sur « Enregistrer ».",
+			"This PC's server is stopped: the icon near the clock may have been closed. To start it again, open the 3dssavesync settings and click \"Save\".")}
 	}
 	if len(failures) > 0 {
 		no := tr("Non", "No")
@@ -792,6 +808,7 @@ func (c *Client) play(games []*Game, command []string, hint string) (int, error)
 	}
 	failures = nil
 	c.listRead = false
+	c.uploaded = nil        // the Uploads after the game only
 	var notUploaded []*Game // retried at the next game start, whatever the error
 	for i, j := range games {
 		if _, err := c.syncGame(j, true); err != nil {
@@ -809,6 +826,8 @@ func (c *Client) play(games []*Game, command []string, hint string) (int, error)
 			text = tr("Sauvegarde non envoyée. Elle reste sur le PC : relancez ce jeu pour l'envoyer.\n", "Upload failed. The save stays on the PC. Start this game again to upload it.\n")
 		}
 		notify(text + strings.Join(failures, "\n"))
+	} else if len(c.uploaded) > 0 {
+		notify(fmt.Sprintf(tr("Sauvegarde envoyée : %s. Vous pouvez continuer sur un autre appareil.", "Save uploaded: %s. You can go on with it on another device."), strings.Join(c.uploaded, ", ")))
 	}
 	return 0, nil
 }

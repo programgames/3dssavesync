@@ -118,7 +118,7 @@ The emulator was moved or uninstalled. Open **3dssavesync settings** and fix its
 > emulator not set up: …
 > Unknown ROM extension: …
 
-The frontend starts 3dssavesync with an emulator name or a ROM type that the settings do not have. Open **3dssavesync settings**, check the emulators, then click **Repair frontends**. For a frontend you set up by hand, check its command in the [frontend guide](guide-frontends.md).
+The frontend starts 3dssavesync with an emulator name or a ROM type that the settings do not have. Open **3dssavesync settings**, check the emulators, then click **Set up LaunchBox and ES-DE**. For a frontend you set up by hand, check its command in the [frontend guide](guide-frontends.md).
 
 ### Games do not start after the program was deleted
 
@@ -126,7 +126,7 @@ The program was deleted without the uninstall, so LaunchBox or ES-DE still start
 
 ### Games no longer sync after a frontend update
 
-EmuDeck and some updates rewrite the frontend files (ES-DE, LaunchBox). Close the frontend. Open **3dssavesync settings** and click **Repair frontends**. What is already in place does not change. Or run `3dssavesync repair`.
+EmuDeck and some updates rewrite the frontend files (ES-DE, LaunchBox). Close the frontend. Open **3dssavesync settings** and click **Set up LaunchBox and ES-DE**. What is already in place does not change. Or run `3dssavesync repair`.
 
 > LaunchBox is open, so nothing was changed. Close LaunchBox and BigBox, then run the repair again.
 
@@ -154,11 +154,11 @@ A homebrew has no game code. A 3DS game is synced only when it is in the list of
 
 ### A ROM hack is not synced
 
-> Pokemon Radical Red.gba looks like Pokemon Fire Red.gba, which is already synced. It's probably a ROM hack.
+> Pokemon Radical Red.gba looks like Pokemon Fire Red.gba, which is already synced. It may be a ROM hack. [Sync separately / Same game, use this ROM / Play without syncing]
 > these ROMs contain the same game: … Keep only one, or add the others in the settings, ROM hacks section.
 > 3DS: 2 ROMs hold this game: keep only one, or add the others in the PC settings (ROM hacks), then prepare the SD card.
 
-A ROM hack often keeps the game code of the original game (Radical Red keeps the code of Fire Red). 3dssavesync refuses to mix the two games. To give the hack its own save:
+A ROM hack often keeps the game code of the original game (Radical Red keeps the code of Fire Red). 3dssavesync refuses to mix the two games. If it is the same game in another version of the ROM (a revision, a translation patch), choose **Same game, use this ROM**: this ROM syncs with the same save and is kept from now on. To give a hack its own save:
 
 1. Start the hack from your frontend (LaunchBox…). In the question, choose **Sync separately**. Or open **3dssavesync settings**, section **ROM hacks**, choose the ROM file, then click **Add**.
 2. If you also play the hack on the 3DS: in **3dssavesync settings**, click **Prepare the 3DS SD card** again. Keep the same ROM file name on the PC and on the SD card.
@@ -188,7 +188,7 @@ The emulator reloads a save state when the game starts. The state is older than 
 
 | Emulator | Setting |
 |---|---|
-| mGBA | `autoload=0` in its `config.ini` |
+| mGBA | `autoload=0` in its `config.ini` (games started by 3dssavesync: already off) |
 | RetroArch | `savestate_auto_load = "false"` in `retroarch.cfg` |
 | VBA-M | `AutoLoadLastState=0` in `vbam.ini` |
 | mGBA on the 3DS (forwarders) | `autoload=0` and `autosave=0` in `[ports.3ds]` of `sdmc:/mGBA/config.ini` |
@@ -273,7 +273,7 @@ The **Checks** list (settings page) says what to do on each line. The usual ones
 
 - **Server unreachable**: see [Server and network](#server-and-network); the line gives the same message.
 - **Save folder not found**: start a game once in the emulator (it creates the folder), or set the right folder in **Emulators** with the **Configure** button.
-- **LaunchBox: … isn't the default emulator yet** or **ES-DE isn't set up yet**: close LaunchBox (or ES-DE), then click **Repair frontends**. In LaunchBox, someone chose the original emulator as default again; the repair sets the "(3dssavesync)" one back.
+- **LaunchBox: … isn't the default emulator yet** or **ES-DE isn't set up yet**: close LaunchBox (or ES-DE), then click **Set up LaunchBox and ES-DE**. In LaunchBox, someone chose the original emulator as default again; the repair sets the "(3dssavesync)" one back.
 - **The 3DS SD card hasn't been prepared from this PC yet**: prepare it once. The date is noted only after a success; a card prepared by hand or by FTP is not seen.
 - **The icon near the clock isn't running**: click **Save** to start it. Or turn it off in **Frontends and install**.
 
@@ -614,7 +614,7 @@ The 3DS trusts the Let's Encrypt root certificate, and the certificates in `sdmc
 
 > Sync failed … Play with the PC save? It'll be uploaded the next time you start a game. [Yes / No]
 
-3dssavesync could not reach the server before the game. The reason is on the lines above.
+3dssavesync could not reach the server before the game. The reason is on the lines above. "This PC's server is stopped": the icon near the clock was closed (**Quit**). Open **3dssavesync settings** and click **Save**: the local server starts again.
 
 - **Yes**: play with the save of the PC. It goes to the server at the next launch.
 - **No**: do not play now. Fix the reason first.
@@ -629,7 +629,7 @@ The network was cut, or the server was off. The save waits on the PC. At the nex
 
 You played on both sides since the last sync. 3dssavesync never chooses for you. Each version shows its play time and trainer (Pokémon games) or its date.
 
-- **PC, before the game**: **Use server save**, **Keep PC save**, or **Don't play**. After the game: **Keep PC save** or **Do nothing**. Closing the window = the last button, the safest.
+- **PC, before the game**: **Use server save**, **Keep PC save**, or **Don't play**. After the game: **Keep PC save** or **Decide at the next start**. Closing the window = the last button, the safest.
 - **3DS**: **A** keeps the 3DS save (**3DS save** card), **X** uses the server save (**Server save** card), **B** does nothing. Both cards show the same lines: the date, the play time (Pokémon games), and what happens next.
 
 Nothing is lost: the other version stays in the server history, and a backup copy is made before a save is replaced. **START** (Sync all) on the 3DS skips conflicts: solve them one by one with **A**.
