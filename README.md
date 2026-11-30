@@ -63,6 +63,10 @@ About 10 minutes. Do the PC first: it prepares the 3DS for you.
    - **Linux**: run `chmod +x 3dssavesync-linux-amd64`, then `./3dssavesync-linux-amd64 setup`.
 2. **Follow the 4 steps of the settings page** that opens in your browser. On **Server**, keep **Local server on this PC** (the default). On **Emulators and frontends**, check the emulators it found and your frontends, then click **Save and continue**. If Windows asks about the firewall, allow **private networks**: otherwise the 3DS can't reach the PC.
 3. **Prepare the 3DS.** Put the 3DS SD card in the PC and click **Prepare the 3DS SD card**: it writes the server address and token, and copies `3dssavesync.cia` to the `cias` folder. Eject the card from the PC and put it back in the 3DS. Open FBI and go to **SD** > **cias** > **3dssavesync.cia** > **Install and delete CIA**. No FBI? Get [FBI.3dsx](https://github.com/nh-server/FBI-NH/releases/latest), copy it to the `3ds` folder of the card and open it from the Homebrew Launcher. No SD card reader? See the [PC guide](docs/guide-pc.md#the-settings-page).
+
+   To install or reinstall the app over Wi-Fi, open FBI, choose **Remote Install** > **Scan QR Code**, and scan this QR code. It always gives the latest `3dssavesync.cia`. The app still needs the server address and token from **Prepare the 3DS SD card**.
+
+   <img src="docs/images/qr-cia.png" alt="QR code of the latest 3dssavesync.cia" width="160">
 4. **Check that it works.** Start **3dssavesync** from the HOME Menu: it connects to the PC on its own and lists your games. Press **START** to sync them all. On the PC, start one of these games from your frontend or from the **3dssavesync &lt;emulator&gt;** shortcut: you pick up where you left off. Save, quit, then open 3dssavesync on the 3DS: the game shows **Download**. Press **A** to get your save.
 
 On **Everything is ready**, the settings page shows ✓ on each line, or what's left to do. Something does not work? Read [Troubleshooting](docs/troubleshooting.md).
