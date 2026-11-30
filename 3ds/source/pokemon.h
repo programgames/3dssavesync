@@ -1,4 +1,4 @@
-/* Play time and trainer of the Pokémon games, to compare two Versions before a choice (Conflict screen,
+/* Play time, trainer and Pokédex of the Pokémon games, to compare two Versions before a choice (Conflict screen,
  * Download). No libctru dependency: tested on the PC (test/test_pokemon.c). */
 #ifndef POKEMON_H
 #define POKEMON_H
@@ -7,6 +7,7 @@
 
 typedef struct {
     int hours, minutes;
+    int caught; /* species caught (national Pokédex) */
     char trainer[40]; /* UTF-8; empty: game never started */
 } progress_t;
 

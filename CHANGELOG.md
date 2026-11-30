@@ -4,6 +4,11 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- 3DS: next to the play time of a Pokémon game, the number of species caught in the national Pokédex ("152 h 30 · Pokédex 245 · Sacha"), from Red/Blue to Ultra Sun/Ultra Moon.
+- 3DS: a development build shows its Git version (v3.14.0-2-g31f19dd) in Settings instead of only "Development build".
+
 ## [3.14.0] - 2026-11-29
 
 ### Added

@@ -175,8 +175,8 @@ jobs:
       - name: .3dsx, bannière, icône
         run: |
           case "$GITHUB_REF" in refs/tags/v*) version="${GITHUB_REF_NAME#v}" ;; *) version=dev ;; esac
-          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src/3ds -e VERSION="$version" devkitpro/devkitarm:20260610@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5 sh -c '
-            make VERSION="$VERSION" &&
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -w /src/3ds -e VERSION="$version" -e GIT_VERSION="$(git describe --tags --always)" devkitpro/devkitarm:20260610@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5 sh -c '
+            make VERSION="$VERSION" GIT_VERSION="$GIT_VERSION" &&
             ./bannertool makebanner -i meta/banner.png -a meta/banner.wav -o build/banner.bnr &&
             ./bannertool makesmdh -s "$(sed -n "s/^APP_TITLE[[:space:]]*:=[[:space:]]*//p" Makefile)" \
               -l "$(sed -n "s/^APP_DESCRIPTION[[:space:]]*:=[[:space:]]*//p" Makefile)" \
