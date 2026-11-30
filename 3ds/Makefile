@@ -37,8 +37,10 @@ APP_DESCRIPTION	:=	Synchronisation des sauvegardes DS, GB, GBA, 3DS
 APP_AUTHOR	:=	3dssavesync
 ICON		:=	meta/icon.png
 # App version (updates, ADR 0021): CI passes the tag's version (v3.7.0 -> 3.7.0), "dev" otherwise.
-# Another VERSION: run make clean first, otherwise main.o is not rebuilt.
+# GIT_VERSION: shown instead of "dev" (v3.14.0-2-g31f19dd), empty without git. Both go in build/version.h,
+# rewritten only when they change: the files that include it are then rebuilt.
 VERSION		?=	dev
+GIT_VERSION	?=	$(shell git describe --tags --always --dirty 2>/dev/null)
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
@@ -57,7 +59,7 @@ CFLAGS	:=	-g -Wall -O2 -mword-relocations \
 			-ffunction-sections \
 			$(ARCH)
 
-CFLAGS	+=	$(INCLUDE) -D__3DS__ -DVERSION=\"$(VERSION)\"
+CFLAGS	+=	$(INCLUDE) -D__3DS__
 
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 
@@ -182,6 +184,8 @@ cia: all
 
 #---------------------------------------------------------------------------------
 all: $(BUILD) $(GFXBUILD) $(DEPSDIR) $(ROMFS_T3XFILES) $(T3XHFILES)
+	@printf '#define VERSION "%s"\n#define GIT_VERSION "%s"\n' "$(VERSION)" "$(GIT_VERSION)" > $(BUILD)/version.h.new
+	@cmp -s $(BUILD)/version.h.new $(BUILD)/version.h && rm $(BUILD)/version.h.new || mv $(BUILD)/version.h.new $(BUILD)/version.h
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 
 $(BUILD):

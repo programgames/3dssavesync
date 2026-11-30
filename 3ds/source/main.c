@@ -27,6 +27,7 @@
 #include "result.h"
 #include "screen.h"
 #include "settings.h"
+#include "version.h"
 #include "state.h"
 #include "text.h"
 #include "titles3ds.h"
@@ -1172,10 +1173,10 @@ static int read_ds_icon(const game_t *j, u16 *pixels)
 
 /* ---------------------------------------------------------------- compare two Versions */
 
-/* "152 h 30 · Sacha", or game not started. */
+/* "152 h 30 · Pokédex 245 · Sacha" (species caught), or game not started. */
 static void progress_text(const progress_t *p, char *out, size_t n)
 {
-    if (p->trainer[0]) snprintf(out, n, "%d h %02d \xC2\xB7 %s", p->hours, p->minutes, p->trainer);
+    if (p->trainer[0]) snprintf(out, n, "%d h %02d \xC2\xB7 Pok\xC3\xA9" "dex %d \xC2\xB7 %s", p->hours, p->minutes, p->caught, p->trainer);
     else snprintf(out, n, T("%d h %02d \xC2\xB7 partie non commencée", "%d h %02d \xC2\xB7 not started yet"), p->hours, p->minutes);
 }
 
@@ -1942,7 +1943,7 @@ static void draw_version_value(float x, float y, float size, float end)
 {
     char e[48];
     u32 c = version_state(e, sizeof e);
-    x += screen_text(x, y, size, WHITE, end - x, VERSION);
+    x += screen_text(x, y, size, WHITE, end - x, !strcmp(VERSION, "dev") && GIT_VERSION[0] ? GIT_VERSION : VERSION);
     x += screen_text(x, y, size, GREY_DARK, 0, " \xC2\xB7 ");
     x += screen_text(x, y, size, c, end - x, e);
     if (!cfg.check_update && end - x > 0) screen_text(x, y, size, GREY_LIGHT, end - x, T(" \xC2\xB7 vérif. auto désactivée", " \xC2\xB7 auto check off"));

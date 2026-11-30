@@ -8,6 +8,7 @@
 #include "files.h"
 #include "net.h"
 #include "update.h"
+#include "version.h"
 #include "views.h"
 
 #define GITHUB_LATEST "https://api.github.com/repos/programgames/3dssavesync/releases/latest"
