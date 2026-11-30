@@ -4,6 +4,8 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-11-30
+
 ### Added
 
 - 3DS: next to the play time of a Pokémon game, the number of species caught in the national Pokédex ("152 h 30 · Pokédex 245 · Sacha"), from Red/Blue to Ultra Sun/Ultra Moon.
@@ -278,7 +280,8 @@ First release under the name 3dssavesync.
 - A local server built into the PC program, or your own Docker server with automatic HTTPS.
 - A 3DS app for DS, Game Boy, GBA and native 3DS games, in French and English.
 
-[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.14.0...HEAD
+[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.15.0...HEAD
+[3.15.0]: https://github.com/programgames/3dssavesync/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/programgames/3dssavesync/compare/v3.13.2...v3.14.0
 [3.13.2]: https://github.com/programgames/3dssavesync/compare/v3.13.1...v3.13.2
 [3.13.1]: https://github.com/programgames/3dssavesync/compare/v3.13.0...v3.13.1
