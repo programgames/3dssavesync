@@ -5,6 +5,8 @@ package main
 // HTTP on the local network only (never open to the Internet); the 3DS reaches it without TLS.
 
 import (
+	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
@@ -160,6 +162,16 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		answer(w, 500, nil, "")
 		return
+	}
+	// Compressed only when asked (the 3DS Wi-Fi is slow); the ETag stays the Hash of the raw Save.
+	w.Header().Set("Vary", "Accept-Encoding")
+	if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		var b bytes.Buffer
+		z := gzip.NewWriter(&b)
+		z.Write(o) // a bytes.Buffer never fails
+		z.Close()
+		o = b.Bytes()
+		w.Header().Set("Content-Encoding", "gzip")
 	}
 	answer(w, 200, o, `"`+hashOf(v)+`"`)
 }

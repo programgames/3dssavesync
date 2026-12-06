@@ -185,6 +185,24 @@ func TestWebSetupHistory(t *testing.T) {
 	if len(v.Versions) != 2 || !v.Versions[0].Current {
 		t.Fatalf("versions : %+v", v)
 	}
+	download := func(query string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", "http://127.0.0.1:9/s/version.sav?"+query, nil)
+		r.Host = "127.0.0.1:9"
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, r)
+		return w
+	}
+	d := download("Cle=CPUF&Fichier=" + v.Versions[1].File)
+	if d.Code != 200 || d.Body.String() != "un" ||
+		d.Header().Get("Content-Disposition") != `attachment; filename="CPUF-`+strings.Split(v.Versions[1].File, "-")[1]+`.sav"` {
+		t.Errorf("version.sav : %d %q %q", d.Code, d.Body.String(), d.Header().Get("Content-Disposition"))
+	}
+	if d := download("Cle=CPUF&Fichier=../config.json"); d.Code != 404 {
+		t.Errorf("version.sav, mauvais fichier : 404 attendu, %d", d.Code)
+	}
+	if got := versionFileName("3DSA-0004000000055D00", "000001-20261206T101500Z-3ds-"+strings.Repeat("a", 64)+".sav"); got != "3DSA-0004000000055D00-20261206T101500Z.tar" {
+		t.Errorf("versionFileName : %s", got)
+	}
 	var r struct {
 		Ok      bool
 		Message string

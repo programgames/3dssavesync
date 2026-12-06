@@ -4,6 +4,15 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **PC: download any version of a save.** In the settings, part **Games**, each version has a **Download** link: keep a copy, or use it in another emulator.
+
+### Changed
+
+- **Faster save downloads on the 3DS.** The server now compresses a save when the device asks for it, and the 3DS app asks. A DS save that is mostly empty goes from 512 KB to a few KB. Update the server (Docker image or PC program) and the 3DS app to get it; an older one still works as before.
+- **3DS: closing the lid no longer cuts a Restore.** A Restore from the History now keeps the 3DS awake until the server has the version, as uploads and downloads already did.
+
 ## [3.15.0] - 2026-11-30
 
 ### Added

@@ -72,6 +72,7 @@ static size_t receive(char *chunk, size_t t, size_t n, void *u)
     return t * n;
 }
 
+static int want_gzip; /* net_get_save: the Server may compress the Save (curl decompresses it) */
 static void (*on_progress)(size_t, size_t); /* net_github: download of a release file in progress */
 static void (*on_slow)(void);
 static u64 slow_start; /* osGetTime() at the start of a Server request; 0: GitHub, or on_slow already called */
@@ -142,6 +143,7 @@ static long request(const char *url, const char *token, const char *client, cons
         curl_easy_setopt(c, CURLOPT_POSTFIELDS, upload);
     }
 
+    if (token && want_gzip) curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "gzip");
     curl_easy_setopt(c, CURLOPT_URL, url);
     curl_easy_setopt(c, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(c, CURLOPT_CAINFO_BLOB, &ca);
@@ -167,9 +169,8 @@ static long request(const char *url, const char *token, const char *client, cons
     return status;
 }
 
-long net_get(const char *url, const char *token, char **body, size_t *size)
+static long get(const char *url, const char *token, buffer_t b, char **body, size_t *size)
 {
-    buffer_t b = { NULL, 0, 0 };
     long status = request(url, token, "3ds", NULL, NULL, 0, &b);
 
     if (status <= 0) {
@@ -181,6 +182,28 @@ long net_get(const char *url, const char *token, char **body, size_t *size)
     }
     *body = b.bytes;
     *size = b.size;
+    return status;
+}
+
+long net_get(const char *url, const char *token, char **body, size_t *size)
+{
+    buffer_t b = { NULL, 0, 0 };
+    return get(url, token, b, body, size);
+}
+
+/* Compressed, the Content-Length is no longer the size of the Save: the buffer is allocated at once from the size the
+ * list gave (see receive). A larger body (a newer Version since the list) still grows as the chunks come. */
+long net_get_save(const char *url, const char *token, long expected, char **body, size_t *size)
+{
+    buffer_t b = { NULL, 0, 0 };
+    long status;
+    if (expected > 0 && (b.bytes = malloc((size_t)expected + 1))) {
+        b.bytes[0] = '\0'; /* net_get's promise, even for an empty body */
+        b.cap = (size_t)expected + 1;
+    }
+    want_gzip = 1;
+    status = get(url, token, b, body, size);
+    want_gzip = 0;
     return status;
 }
 
