@@ -12,6 +12,10 @@ void net_exit(void);
  * If status > 0: *body is allocated, ends with '\0', to free with free(). */
 long net_get(const char *url, const char *token, char **body, size_t *size);
 
+/* net_get of a Save (current or History Version): asks for gzip (docs/design.md §2), and allocates expected + 1 bytes
+ * at once (expected: the size in the list; <= 0 unknown). Returns and allocates like net_get. */
+long net_get_save(const char *url, const char *token, long expected, char **body, size_t *size);
+
 /* GET of a GitHub address (updates, ADR 0021): no token, GitHub roots on top of ISRG. Returns and allocates
  * like net_get. on_progress != NULL: a release file, redirects followed, NET_MAX_FILE bytes at most (else
  * -63, CURLE_FILESIZE_EXCEEDED), on_progress(received, total) called during the transfer. */

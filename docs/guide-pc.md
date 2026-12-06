@@ -222,6 +222,8 @@ The server keeps every version of every save. To make an old version the current
 2. Choose the game. The page lists its last 30 versions: date, device, size, and play time and trainer for a Pokémon game. A 3DS game other than the Pokémon games has no play time.
 3. Click **Restore this version**, then confirm.
 
+To keep a copy of a version, or to use it in another emulator, click **Download** on its line. The file is named `<key>-<date>.sav`. For a 3DS game other than the Pokémon games, and for 3DS extra data, it is a `.tar` archive of the save files.
+
 In a terminal: `3dssavesync restore` lists the games of the server and their key. `3dssavesync restore <key>` lists the last 30 versions, with a number. `3dssavesync restore <key> <number>` restores that version after a confirmation (`--yes`: no question). On Windows, the command opens its own console, like `repair`.
 
 Nothing is written on the PC. Each device gets the version at its next sync, after a backup copy. A device with a game not yet uploaded shows a conflict, and you choose. If an upload arrives between the list and the restore, the restore is refused and nothing is overwritten: show the list again. Details: [ADR 0016](adr/0016-restauration-depuis-le-pc-sans-ecriture-locale.md).

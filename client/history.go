@@ -177,18 +177,11 @@ func (s *Session) restore(key, file, current string) (already bool, err error) {
 	if hashOf(file) == current {
 		return true, nil
 	}
-	st, o, err := s.request(restoreClient, "GET", "/saves/"+key+"/history/"+file, nil, nil)
+	o, err := s.versionBytes(key, file)
 	if err != nil {
 		return false, err
 	}
-	if st != 200 {
-		return false, &httpError{"GET /saves/" + key + "/history/" + file, st}
-	}
-	if sha256Hex(o) != hashOf(file) {
-		return false, errors.New(tr("La version reçue du serveur est incomplète, rien n'a été restauré. Réessayez.",
-			"The version from the server arrived incomplete, so nothing was restored. Try again."))
-	}
-	st, _, err = s.request(restoreClient, "PUT", "/saves/"+key, o, map[string]string{"If-Match": `"` + current + `"`})
+	st, _, err := s.request(restoreClient, "PUT", "/saves/"+key, o, map[string]string{"If-Match": `"` + current + `"`})
 	if err != nil {
 		return false, err
 	}
@@ -201,6 +194,34 @@ func (s *Session) restore(key, file, current string) (already bool, err error) {
 	}
 	s.log("restauration " + key + " : " + file + " redevient la Version courante (avant : " + current + ")")
 	return false, nil
+}
+
+// versionBytes reads one Version on the server, checked against its Hash (Restore, download from the setup page).
+func (s *Session) versionBytes(key, file string) ([]byte, error) {
+	if !validKey(key) || !reVersion.MatchString(file) {
+		return nil, fmt.Errorf(tr("Version introuvable : %s %s", "Version not found: %s %s"), key, file)
+	}
+	st, o, err := s.request(restoreClient, "GET", "/saves/"+key+"/history/"+file, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	if st != 200 {
+		return nil, &httpError{"GET /saves/" + key + "/history/" + file, st}
+	}
+	if sha256Hex(o) != hashOf(file) {
+		return nil, errors.New(tr("La version reçue du serveur est incomplète, rien n'a été modifié. Réessayez.",
+			"The version from the server arrived incomplete, so nothing was changed. Try again."))
+	}
+	return o, nil
+}
+
+// versionFileName: the name of a downloaded Version, <key>-<date>.sav (.tar for a 3DS archive, ADR 0028, 0031).
+func versionFileName(key, file string) string {
+	ext := ".sav"
+	if strings.HasPrefix(key, "3DSA-") || strings.HasPrefix(key, "3DSX-") {
+		ext = ".tar"
+	}
+	return key + "-" + strings.Split(file, "-")[1] + ext
 }
 
 func restoredText() string {

@@ -7,6 +7,7 @@ python server.py verify [data]: reads every Version again and lists those whose 
 python server.py report [data]: disk use per Game, largest first (reads only).
 """
 import calendar
+import gzip
 import hashlib
 import hmac
 import json
@@ -162,7 +163,11 @@ def creer(address, data, token):
             if not v:
                 return self.respond(404)
             with open(os.path.join(data, m[1], v), "rb") as f:
-                self.respond(200, f.read(), ETag=f'"{hash_of(v)}"')
+                body = f.read()
+            # Compressed only when asked (the 3DS Wi-Fi is slow); the ETag stays the Hash of the raw Save.
+            if "gzip" in self.headers.get("Accept-Encoding", ""):
+                return self.respond(200, gzip.compress(body, mtime=0), ETag=f'"{hash_of(v)}"', Content_Encoding="gzip", Vary="Accept-Encoding")
+            self.respond(200, body, ETag=f'"{hash_of(v)}"', Vary="Accept-Encoding")
 
         def json(self, value):
             self.respond(200, json.dumps(value).encode(), Content_Type="application/json")

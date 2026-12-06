@@ -592,6 +592,7 @@ const T = {
   aucuneCarte: {{t "Aucune carte SD de 3DS trouvée" "No 3DS SD card found"}},
   actuelle: {{t "Version actuelle" "Current version"}},
   restaurer: {{t "Restaurer cette version" "Restore this version"}},
+  telecharger: {{t "Télécharger" "Download"}},
   confirmer: {{t "Restaurer la version du %s ?" "Restore the version from %s?"}},
   retirer: {{t "Retirer" "Remove"}},
   confirmerDesinstall: {{t "Désinstaller 3dssavesync ? LaunchBox et ES-DE lanceront de nouveau vos jeux sans synchronisation. Vos sauvegardes restent en place." "Uninstall 3dssavesync? LaunchBox and ES-DE will start your games without syncing again. Your saves stay where they are."}},
@@ -1164,6 +1165,10 @@ async function versions(cle, message, classe) {
       b.onclick = () => restaurer(cle, v, r.Versions[0].Hash).catch(e => statut(T.erreur + e.message, "erreur"));
       action.append(b);
     }
+    const lien = texte("a", T.telecharger);
+    lien.href = racine + "version.sav?" + new URLSearchParams({Cle: cle, Fichier: v.Fichier});
+    lien.download = "";
+    action.append(" ", lien);
     ligne.append(action);
     tbody.append(ligne);
   }

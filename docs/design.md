@@ -63,20 +63,24 @@ Python, standard library only (`http.server.ThreadingHTTPServer`, `hashlib`, `hm
 
 ### Routes
 
-All require `Authorization: Bearer <token>` (compared with `hmac.compare_digest`), otherwise `401`. `<code>` must match `^[A-Z0-9]{4}$`, otherwise `400` (PUT) or `404` (GET).
+All require `Authorization: Bearer <token>` (compared with `hmac.compare_digest`), otherwise `401`. `<code>` must be a Key (`KEY` in `server.py`: `ABCD`, `GBA-ABCD`, `GB-<title>-<checksum>`, `3DS-`/`3DSA-<title id>`, `3DSX-<extdata id>`, [ADR 0007](adr/0007-cle-de-jeu-par-systeme.md)), otherwise `400` (PUT) or `404` (GET).
 
 | Route | Response |
 |---|---|
-| `GET /saves` | `200` JSON `[{code, hash, taille, date, client, nom?}]`, one entry per Game (Current version); `nom` if a Client named the game ([ADR 0018](adr/0018-nom-du-jeu-sur-le-serveur.md)) |
+| `GET /saves` | `200` JSON `[{code, version, hash, taille, date, client, age, nom?}]`, one entry per Game (Current version); `nom` if a Client named the game ([ADR 0018](adr/0018-nom-du-jeu-sur-le-serveur.md)) |
 | `GET /saves/<code>` | `200` raw bytes + `ETag: "<hash>"`, or `404` |
 | `PUT /saves/<code>` | see below |
-| `GET /saves/<code>/history` | `200` JSON `[{version, hash, taille, date, client}]`, oldest first |
-| `GET /saves/<code>/history/<version>` | `200` raw bytes of one Version, or `404` |
+| `GET /saves/<code>/history` | `200` JSON `[{code, version, hash, taille, date, client, age}]`, oldest first |
+| `GET /saves/<code>/history/<version>` | `200` raw bytes of one Version + `ETag: "<hash>"`, or `404` |
 | `PUT /saves/<code>/name` | body = game name (UTF-8, 1-200 characters): `204`, `404` without Version, `400` invalid name |
+
+List fields: `version` is the file name of the Version (below), `taille` its size in bytes, `date` its UTC date `YYYYMMDDTHHMMSSZ`, `client` the `X-Client` that sent it, `age` the seconds since `date`, by the server clock (the 3DS clock has no time zone).
+
+Compression: the two `GET` routes of raw bytes answer `Content-Encoding: gzip` when the request carries `Accept-Encoding: gzip` (the 3DS app since 3.16; Go and Android ask on their own and decompress), always with `Vary: Accept-Encoding`. The `ETag` stays the Hash of the raw Save, and Versions stay raw on the disk. A `PUT` body is never compressed: an older server would keep the gzip bytes as a Version.
 
 ### `PUT /saves/<code>`
 
-Headers: `If-Match: "<hash>"` (the client believes the Current version is this one) or `If-None-Match: *` (the client believes there is none). A `PUT` without one of them → `428`. `X-Client: 3ds` or `pc`. Body: the raw Save (1 byte to 64 MiB).
+Headers: `If-Match: "<hash>"` (the client believes the Current version is this one) or `If-None-Match: *` (the client believes there is none). A `PUT` without one of them → `428`. `X-Client`: the device the History shows, any `[a-z0-9]{1,16}` (`3ds`, `pc`, `android`, `restauration` for a Restore, ADR 0016; anything else is stored as `inconnu`). Body: the raw Save (1 byte to 64 MiB).
 
 Under a global lock:
 
@@ -134,7 +138,7 @@ C + libctru, text console, `3ds-curl` + `3ds-mbedtls`.
 | `source/result.c` | result of an action and its message text (no libctru dependency) |
 | `source/views.c` / `views.h` | layout, palette, button bar, message band, progress, questions |
 | `source/app_update.c` | update of the app from GitHub (ADR 0021) |
-| `source/net.c` | the HTTPS calls with curl + mbedTLS: ISRG Root X1 embedded, plus `sdmc:/config/ssl/cacert.pem` if present (ADR 0029) |
+| `source/net.c` | the HTTPS calls with curl + mbedTLS: ISRG Root X1 embedded, plus `sdmc:/config/ssl/cacert.pem` if present (ADR 0029); a Save download asks for gzip (`net_get_save`) |
 | `test/*.c` | host tests of the modules without libctru (`test_state.c` reads `tests/cas_etat.csv`), compiled with `gcc` on the PC |
 
 Files on the SD card, in `sd:/3ds/3dssavesync/` (before v3: `sd:/3ds/nds-save-sync/`, taken over at first start): `config.ini` (URL, token, `roms`, `saves`, `roms_gb`, `saves_gb`, `roms_gba`, `saves_gba`; empty saves = next to the ROM), `titres-off.ini` (3DS games turned off; every 3DS game with a save is synced otherwise, ADR 0028; an old `titres.ini` allow-list is read once to fill it), `base.ini` (`KEY=hash`, plus the `INSTALL-` dates, the `SERVEUR` line and the `CUT-` marks of an extdata write in progress), `journal.log`, `alias.ini` (optional, `<ROM name>=KEY`, ADR 0014), `copies/`.

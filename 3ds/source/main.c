@@ -1020,7 +1020,7 @@ static result_t download_save(game_t *j)
     /* most at once: the received version and the old save during its Backup copy */
     if (memory_short(j, "download", j->server_size + (exists ? j->local_size : 0), &r)) return r;
     snprintf(url, sizeof url, "%s/saves/%s", cfg.url, j->key);
-    status = net_get(url, cfg.token, &body, &size);
+    status = net_get_save(url, cfg.token, (long)j->server_size, &body, &size);
     if (status != 200) {
         if (status > 0) free(body);
         return network_failure(RESULT_DOWNLOAD_FAILED, status, url);
@@ -1236,7 +1236,7 @@ static int server_progress(game_t *j, progress_t *p)
         } else {
             show_progress(0, 0, "%s\n%s", T("Lecture de la version du serveur", "Reading the server version"), j->short_name);
             snprintf(url, sizeof url, "%s/saves/%s", cfg.url, j->key);
-            status = net_get(url, cfg.token, &body, &size);
+            status = net_get_save(url, cfg.token, (long)j->server_size, &body, &size);
             if (status != 200) { /* not kept: read again next time */
                 if (status > 0) free(body);
                 return 0;
@@ -2578,7 +2578,7 @@ static int restore_version(const game_t *j, const entry_t *v)
 
     show_progress(0, 0, "%s", T("Lecture de la version…", "Reading the version…"));
     snprintf(url, sizeof url, "%s/saves/%s/history/%s", cfg.url, j->key, v->version);
-    status = net_get(url, cfg.token, &body, &size);
+    status = net_get_save(url, cfg.token, v->size, &body, &size);
     if (status != 200) {
         network_detail(status, url, d, sizeof d);
         if (status == 404) set_message(C_RED, d, "%s", T("Cette version n'est plus sur le serveur. Rien n'a changé : choisissez-en une autre.",
@@ -2612,7 +2612,9 @@ static int restore_version(const game_t *j, const entry_t *v)
         snprintf(condition, sizeof condition, "If-Match: \"%s\"", versions[0].hash); /* the Current version the user saw */
         snprintf(url, sizeof url, "%s/saves/%s", cfg.url, j->key);
         show_progress(0, 0, "%s", T("Restauration…", "Restoring…"));
+        aptSetSleepAllowed(false); /* as awake_transfer: closing the lid would cut the upload */
         status = net_put(url, cfg.token, "restauration", condition, body, size);
+        aptSetSleepAllowed(true);
     }
     free(body);
     if (!ok) return 0;

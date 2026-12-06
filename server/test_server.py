@@ -4,6 +4,7 @@ Local (a new server per test): python -m unittest test_server.py
 Against a deployed server (Docker, cloud): NDSSYNC_URL=https://... NDSSYNC_TOKEN=... python -m unittest test_server.py
 Each test uses random Keys: a server already in use is fine (it keeps these test Versions forever).
 """
+import gzip
 import hashlib
 import json
 import os
@@ -83,6 +84,18 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(headers["ETag"], f'"{HASH}"')
         self.assertEqual(body, SAVE_DATA)
+        self.assertIsNone(headers["Content-Encoding"])  # no Accept-Encoding (3DS app before 3.16): raw bytes
+
+    def test_download_gzip_when_asked(self):
+        self.upload()
+        history = self.json(f"/saves/{self.key}/history")
+        for path in (f"/saves/{self.key}", f"/saves/{self.key}/history/{history[0]['version']}"):
+            status, headers, body = self.request("GET", path, Accept_Encoding="gzip")
+            self.assertEqual(status, 200)
+            self.assertEqual(headers["Content-Encoding"], "gzip")
+            self.assertEqual(headers["ETag"], f'"{HASH}"')  # the Hash of the raw Save, not of the gzip bytes
+            self.assertLess(len(body), len(SAVE_DATA))
+            self.assertEqual(gzip.decompress(body), SAVE_DATA)
 
     def test_stale_if_match_412_with_current_etag(self):
         self.upload()

@@ -187,6 +187,31 @@ func (a *WebSetup) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, configIni("", url, cfg.Token))
 		return
 	}
+	if path == "version.sav" && r.Method == "GET" { // a Version of the Games part, to keep or to use elsewhere
+		key, file := r.URL.Query().Get("Cle"), r.URL.Query().Get("Fichier")
+		if !validKey(key) || !reVersion.MatchString(file) {
+			http.NotFound(w, r)
+			return
+		}
+		var o []byte
+		var err error
+		func() { // network read without the lock, as api/versions
+			a.lock.Unlock()
+			defer a.lock.Lock()
+			var s *Session
+			if s, err = newSession(a.config); err == nil {
+				o, err = s.versionBytes(key, file)
+			}
+		}()
+		if err != nil {
+			http.Error(w, errorText(err), http.StatusBadGateway)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Disposition", `attachment; filename="`+versionFileName(key, file)+`"`)
+		w.Write(o)
+		return
+	}
 	if r.Method != "POST" || r.Header.Get("Content-Type") != "application/json" { // another page can't send this type without CORS
 		http.Error(w, "", http.StatusMethodNotAllowed)
 		return
