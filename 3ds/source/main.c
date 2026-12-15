@@ -2474,7 +2474,10 @@ static void sync_all(void)
     if (overwrites > 8) snprintf(q + strlen(q), sizeof q - strlen(q), plural(overwrites - 8, english, T("… et %d autre\n", "… and %d more\n"), T("… et %d autres\n", "… and %d more\n")), overwrites - 8);
     if (conflicts) snprintf(q + strlen(q), sizeof q - strlen(q), "%s", T("\nLes conflits ne sont pas traités : réglez-les ensuite avec \xEE\x80\x80.",
                                                                 "\nConflicts are left as they are: resolve them afterwards with \xEE\x80\x80."));
-    if (overwrites && !stopped) may_overwrite = confirm(T("Tout synchroniser", "Sync all"), NULL, q, NULL, T("Remplacer", "Replace"));
+    if (overwrites && !stopped) {
+        may_overwrite = confirm(T("Tout synchroniser", "Sync all"), NULL, q, NULL, T("Remplacer", "Replace"));
+        while (aptMainLoop() && stop_asked()) gspWaitForVBlank(); /* the B of Cancel, still down, is not a stop */
+    }
     for (i = 0; i < visible_count; i++) total += to_download(&games[visible[i]]) && (may_overwrite || !games[visible[i]].has_local);
     operation = T("Tout synchroniser", "Sync all");
     for (i = 0, done = 0; i < visible_count; i++) {
