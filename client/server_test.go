@@ -191,7 +191,7 @@ func TestTextSetupLocalServer(t *testing.T) {
 	if strings.Join(auto, " ") != expected || strings.Join(launched, " ") != strings.Join(auto, " ") {
 		t.Errorf("démarrage automatique et lancement : %q %q", auto, launched)
 	}
-	if !strings.Contains(output.String(), "Serveur local en marche") || !strings.Contains(output.String(), "Jeton : "+cfg.Token) ||
+	if !strings.Contains(output.String(), "Serveur local en marche") || !strings.Contains(output.String(), "Code d'accès : "+cfg.Token) ||
 		!strings.Contains(output.String(), fmt.Sprintf(":%d", port)) {
 		t.Errorf("adresse et jeton pour la 3DS attendus :\n%s", output.String())
 	}

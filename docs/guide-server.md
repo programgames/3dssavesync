@@ -1,6 +1,6 @@
 # Server guide
 
-The server keeps every version of every save and deletes nothing. The 3DS and the PC talk to it over HTTP, with a token. Choose one of two ways.
+The server keeps every version of every save and deletes nothing. The 3DS and the PC talk to it over HTTP, with an access code. Choose one of two ways.
 
 | | Local server on the PC | Your own server (Docker) |
 |---|---|---|
@@ -12,15 +12,15 @@ Both keep the same files: `data/<game key>/<number>-<date>-<client>-<hash>.sav`.
 
 ## Local server on the PC
 
-1. Start the settings page (double-click the program, or `3dssavesync setup`). In the **Server** part, **Local server on this PC** is the default (choice **2** in text mode).
-2. Click **Save**. The program picks a port (8765 by default), creates a token, starts the server, and makes it start with your session (Windows: Startup folder; Linux: autostart; macOS: LaunchAgent). With the [icon near the clock](guide-pc.md#the-icon-near-the-clock) (Windows, Linux), the icon program runs the server.
+1. Start the settings page (double-click the program, or `3dssavesync setup`). In the **Server** part, **On this PC** is the default (choice **2** in text mode).
+2. Click **Save**. The program picks a port (8765 by default), creates an access code, starts the server, and makes it start with your session (Windows: Startup folder; Linux: autostart; macOS: LaunchAgent). With the [icon near the clock](guide-pc.md#the-icon-near-the-clock) (Windows, Linux), the icon program runs the server.
 3. On Windows, allow the firewall request for **private networks** ([help](troubleshooting.md#windows-defender-firewall-asks-about-3dssavesync)).
-4. The page shows the address and token for the 3DS. The address of the PC on your home network comes first; the others (WSL, Docker, VPN) are under **Other addresses**.
-5. Easiest: put the 3DS SD card in the PC, then click **Prepare the 3DS SD card**. `3ds/3dssavesync/config.ini` gets the address and token. Otherwise, enter them on the 3DS: 3dssavesync, **SELECT**, lines **Server** (`http://192.168.1.20:8765` for example) and **Token**.
+4. The page shows the address and access code for the 3DS. The address of the PC on your home network comes first; the others (WSL, Docker, VPN) are under **Other addresses**.
+5. Easiest: put the 3DS SD card in the PC, then click **Pair the 3DS**. `3ds/3dssavesync/config.ini` gets the address and access code. Otherwise, enter them on the 3DS: 3dssavesync, **SELECT**, lines **Server** (`http://192.168.1.20:8765` for example) and **Access code**.
 
 The data is in `serveur/`, next to `config.json` (field `serveur_local.donnees` for another folder). Command: `3dssavesync serve`.
 
-**Warning**: this server speaks HTTP without encryption. Never open its port on the Internet (router port forwarding): the token would travel in clear text. The 3DS address changes if the PC gets another IP address. A DHCP reservation in your router prevents this.
+**Warning**: this server speaks HTTP without encryption. Never open its port on the Internet (router port forwarding): the access code would travel in clear text. The 3DS address changes if the PC gets another IP address. A DHCP reservation in your router prevents this.
 
 ## Your own server (Docker)
 
@@ -39,7 +39,7 @@ Common steps:
 docker compose -f docker-compose.caddy.yml up -d
 ```
 
-Then, in the PC settings page, choose **Personal server**, enter `https://saves.example.com` and the token, and click **Test the connection**.
+Then, in the PC settings page, choose **On my own server**, enter `https://saves.example.com` and the access code, and click **Test the connection**.
 
 ### HTTPS and the 3DS
 

@@ -147,9 +147,18 @@ func cmdSetupWeb(config string, noBrowser bool) (int, error) {
 	}
 }
 
+// openBrowser shows the page. Windows: in a window of its own, without tabs nor address bar (Edge, part of Windows 10
+// and 11, in app mode), so that the settings look like a program; without Edge, in the default browser.
 func openBrowser(address string) error {
 	switch runtime.GOOS {
 	case "windows":
+		for _, dir := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles")} {
+			if edge := filepath.Join(dir, "Microsoft", "Edge", "Application", "msedge.exe"); dir != "" && exists(edge) {
+				if exec.Command(edge, "--app="+address, "--window-size=1200,860").Start() == nil {
+					return nil
+				}
+			}
+		}
 		return exec.Command("rundll32", "url.dll,FileProtocolHandler", address).Start()
 	case "darwin":
 		return exec.Command("open", address).Start()

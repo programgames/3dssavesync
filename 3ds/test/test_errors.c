@@ -33,13 +33,19 @@ int main(void)
     check(-3, 1, 0, "Vérifiez l'adresse du serveur (SELECT)."); /* CURLE_URL_MALFORMAT */
     check(-56, 1, 0, "Connexion coupée : réessayez.");
     check(-99, 1, 0, "Erreur réseau : réessayez.");
-    check(401, 1, 0, "Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT).");
-    check(401, 0, 0, "Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT)."); /* response received: Wi-Fi works */
+    check(401, 1, 0, "Code d'accès refusé : sur le PC, associez de nouveau la 3DS, ou recopiez le code de ses réglages (SELECT).");
+    check(401, 0, 0, "Code d'accès refusé : sur le PC, associez de nouveau la 3DS, ou recopiez le code de ses réglages (SELECT)."); /* response received: Wi-Fi works */
     check(404, 1, 0, "Cette adresse n'est pas un serveur 3dssavesync. Vérifiez-la.");
     check(-28, 1, 1, "Server not responding. Try again later.");
     check(413, 1, 1, "Save too large for the server.");
     check(502, 1, 0, "Le serveur a un problème : réessayez plus tard.");
     check(302, 1, 0, "Réponse inattendue du serveur : vérifiez l'adresse.");
+    server_is_pc = 1; /* local server of a PC: the PC is named, the other failures keep their text */
+    check(-7, 1, 0, "Le PC ne répond pas. Vérifiez qu'il est allumé, puis l'adresse (SELECT).");
+    check(-28, 1, 1, "The PC isn't responding. Check that it is on, then the address (SELECT).");
+    check(-7, 0, 0, "Pas de réseau : activez le Wi-Fi de la 3DS.");
+    check(404, 1, 0, "Cette adresse n'est pas un serveur 3dssavesync. Vérifiez-la.");
+    server_is_pc = 0;
     check_github(-6, 0, 0, "Pas de réseau : activez le Wi-Fi de la 3DS, puis réessayez.");
     check_github(-6, 1, 0, "GitHub injoignable : vérifiez l'accès à Internet, puis réessayez.");
     check_github(-60, 1, 1, "Secure connection to GitHub failed: check the 3DS date and time.");

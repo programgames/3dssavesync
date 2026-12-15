@@ -158,7 +158,7 @@ func TestTextSetup(t *testing.T) {
 	if strings.Contains(output.String(), "jeton-test") {
 		t.Error("le jeton ne doit jamais s'afficher")
 	}
-	if !strings.Contains(output.String(), "refuse ce jeton") || !strings.Contains(output.String(), "Connexion réussie") {
+	if !strings.Contains(output.String(), "refuse ce code d'accès") || !strings.Contains(output.String(), "Connexion réussie") {
 		t.Errorf("mauvais jeton refusé, puis connexion réussie attendus :\n%s", output.String())
 	}
 	var cfg Config

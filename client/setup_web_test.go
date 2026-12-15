@@ -60,7 +60,7 @@ func TestWebSetup(t *testing.T) {
 
 	var test map[string]any
 	json.Unmarshal(request("POST", "127.0.0.1:9", "/s3cret/api/tester", `{"URL":"`+server.URL+`","Jeton":"faux"}`).Body.Bytes(), &test)
-	if test["Ok"] != false || !strings.Contains(test["Message"].(string), "refuse ce jeton") {
+	if test["Ok"] != false || !strings.Contains(test["Message"].(string), "refuse ce code d'accès") {
 		t.Errorf("mauvais jeton : %v", test)
 	}
 

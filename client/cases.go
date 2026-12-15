@@ -84,8 +84,8 @@ func (c *Client) romRefusal(j *Game, rom string, question bool) string {
 		return ""
 	}
 	apart, without, same := tr("Synchroniser à part", "Sync separately"), tr("Jouer sans synchroniser", "Play without syncing"), tr("Même jeu, utiliser cette ROM", "Same game, use this ROM")
-	hint := tr("Pour lui donner sa propre sauvegarde, lancez-le depuis votre frontend et choisissez « Synchroniser à part ». Vous pouvez aussi l'ajouter dans les réglages, section ROM hacks.",
-		"To give it its own save, start it from your frontend and choose \"Sync separately\". You can also add it in the settings, ROM hacks section.")
+	hint := fmt.Sprintf(tr("Pour lui donner sa propre sauvegarde, lancez-le depuis %s et choisissez « Synchroniser à part ». Vous pouvez aussi l'ajouter dans les réglages, section ROM hacks.",
+		"To give it its own save, start it from %s and choose \"Sync separately\". You can also add it in the settings, ROM hacks section."), frontendName(c.cfg))
 	choice := ""
 	m, _ := c.keptRoms()
 	if a, err := os.Stat(m[j.Key]); err == nil {
@@ -114,8 +114,8 @@ func (c *Client) romRefusal(j *Game, rom string, question bool) string {
 					[]string{yes, apart, without})
 			}
 			if choice != yes && choice != apart {
-				return fmt.Sprintf(tr("%s n'a pas encore de sauvegarde ici, mais ce jeu a déjà été synchronisé sur ce PC, peut-être avec une autre ROM. Lancez-le depuis votre frontend pour choisir.",
-					"%s has no save here yet, but this game was already synced on this PC, maybe with another ROM. Start it from your frontend to choose."), filepath.Base(rom))
+				return fmt.Sprintf(tr("%s n'a pas encore de sauvegarde ici, mais ce jeu a déjà été synchronisé sur ce PC, peut-être avec une autre ROM. Lancez-le depuis %s pour choisir.",
+					"%s has no save here yet, but this game was already synced on this PC, maybe with another ROM. Start it from %s to choose."), filepath.Base(rom), frontendName(c.cfg))
 			}
 		}
 	}
@@ -126,8 +126,8 @@ func (c *Client) romRefusal(j *Game, rom string, question bool) string {
 			return fmt.Sprintf(tr("%s : impossible de le synchroniser à part (%v).", "%s: couldn't sync it separately (%v)."), filepath.Base(rom), err)
 		}
 		c.log(fmt.Sprintf("alias créé : %s -> %s", rom, key))
-		notify(fmt.Sprintf(tr("%s a maintenant sa propre sauvegarde. Pour y jouer aussi sur la 3DS, préparez de nouveau la carte SD dans les réglages, et gardez ce nom de fichier sur la carte.",
-			"%s now has its own save. To play it on the 3DS too, prepare the SD card again in the settings, and keep this file name on the card."), filepath.Base(rom)))
+		notify(fmt.Sprintf(tr("%s a maintenant sa propre sauvegarde. Pour y jouer aussi sur la 3DS, associez de nouveau la 3DS dans les réglages, et gardez ce nom de fichier sur la carte.",
+			"%s now has its own save. To play it on the 3DS too, pair the 3DS again in the settings, and keep this file name on the card."), filepath.Base(rom)))
 		j.Key = key
 	}
 	if abs, err := filepath.Abs(rom); err == nil {

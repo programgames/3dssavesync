@@ -82,7 +82,7 @@ func prepareCard(root, url, token string, alias map[string]string) (string, erro
 		return "", errors.New(tr("Enregistrez d'abord le serveur.", "Save the server first."))
 	}
 	if len(url) > 255 || len(token) > 255 || strings.ContainsAny(url+token, "\r\n") { // sizes of cfg in main.c
-		return "", errors.New(tr("L'adresse ou le jeton est trop long pour la 3DS.", "The address or token is too long for the 3DS."))
+		return "", errors.New(tr("L'adresse ou le code d'accès est trop long pour la 3DS.", "The address or access code is too long for the 3DS."))
 	}
 	root, err := cardRoot(root)
 	if err != nil {
@@ -190,7 +190,7 @@ func prepareAndRecord(config, root string) (bool, []string) {
 	if err != nil {
 		return false, []string{cardError(err)}
 	}
-	lines := []string{tr("config.ini écrit (adresse et jeton) : ", "config.ini written (address and token): ") + f}
+	lines := []string{tr("config.ini écrit (adresse et code d'accès) : ", "config.ini written (address and access code): ") + f}
 	root, _ = cardRoot(root)
 	l, err := copyCia(root, embeddedCia)
 	lines = append(lines, l...)
@@ -199,7 +199,7 @@ func prepareAndRecord(config, root string) (bool, []string) {
 	}
 	cfg.PreparedCard = time.Now().Format("2006-01-02 15:04")
 	if err := writeConfigCopy(config, &cfg); err != nil {
-		lines = append(lines, tr("La date de préparation n'a pas pu être notée : ", "Couldn't record the preparation date: ")+cardError(err))
+		lines = append(lines, tr("La date de l'association n'a pas pu être notée : ", "Couldn't record the pairing date: ")+cardError(err))
 	}
 	if newest(version, installedVersion(root)) { // .cia not copied: nothing to install
 		return true, append(lines, tr("Éjectez la carte de l'ordinateur, puis remettez-la dans la 3DS et lancez 3dssavesync : il se connecte tout seul.",
@@ -268,8 +268,8 @@ func sdCardStep(q *Questions, cfg *Config, config string) {
 		return
 	}
 	q.say("\n== %s ==", tr("Carte SD de la 3DS", "3DS SD card"))
-	q.say("%s", tr("Mettez la carte SD de la 3DS dans le PC. 3dssavesync y écrit l'adresse et le jeton, et copie l'application 3DS dans cias.",
-		"Put the 3DS SD card in the PC. 3dssavesync writes the address and token to it, and copies the 3DS app to cias."))
+	q.say("%s", tr("Mettez la carte SD de la 3DS dans le PC. 3dssavesync y écrit l'adresse et le code d'accès, et copie l'application 3DS dans cias.",
+		"Put the 3DS SD card in the PC. 3dssavesync writes the address and access code to it, and copies the 3DS app to cias."))
 	cards := detectCards()
 	for i, c := range cards {
 		q.say("  %d. %s", i+1, c)

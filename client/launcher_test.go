@@ -1037,7 +1037,7 @@ func TestClassify(t *testing.T) {
 	}
 	transport := func(err error) error { return &neturl.Error{Op: "Get", URL: "https://x/saves", Err: err} }
 	l := []tcase{
-		{&httpError{"GET /saves", 401}, "Le serveur refuse ce jeton. Recopiez le jeton exact du serveur.", true},
+		{&httpError{"GET /saves", 401}, "Le serveur refuse ce code d'accès. Recopiez le code d'accès exact du serveur.", true},
 		{&httpError{"GET /saves", 404}, "Cette adresse ne correspond pas à un serveur 3dssavesync. Vérifiez-la.", true},
 		{&httpError{"PUT /saves/IRBF", 413}, "sauvegarde trop grosse pour le serveur", false},
 		{&httpError{"PUT /saves/IRBF", 400}, "le serveur a refusé cette sauvegarde", false},

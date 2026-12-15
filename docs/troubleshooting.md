@@ -70,15 +70,15 @@ No browser on this machine (SSH, Steam Deck in Game mode)? Run `3dssavesync setu
 - **Windows**: click the arrow `^` next to the clock. The icon can hide there. Drag it next to the clock.
 - **Linux, GNOME** (Ubuntu, Fedora): GNOME has no system tray. Install the extension **AppIndicator and KStatusNotifierItem Support** (Ubuntu has it already), then log in again.
 - **Linux, other desktops**: the desktop must show StatusNotifierItem icons (KDE Plasma, Steam Deck in Desktop mode, Xfce and Cinnamon with their tray plugin).
-- **macOS**: there is no icon yet. Use the **3dssavesync settings** shortcut.
+- **macOS**: there is no icon yet. Use the **3dssavesync** shortcut.
 
-The local server keeps running without the icon. To stop the message, turn off **Show the icon near the clock** in the settings (part **Frontends and install**), then click **Save**.
+The local server keeps running without the icon. To stop the message, turn off **Show the icon near the clock** in the settings (part **Starting games**), then click **Save**.
 
 ### The program has stopped
 
 > 3dssavesync has stopped. Start it again to continue. *(3dssavesync s'est arrêté. Relancez-le pour continuer.)*
 
-The settings page is still open, but the program behind it has ended (after **Close settings**, or 2 minutes after you closed the tab). Open the **3dssavesync settings** shortcut again.
+The settings page is still open, but the program behind it has ended (after **Close settings**, or 2 minutes after you closed the tab). Open the **3dssavesync** shortcut again.
 
 ## PC: settings page and games
 
@@ -96,19 +96,19 @@ In the **Emulators** part of the settings page, click **Add an emulator by hand*
 
 > can't find the DS save folder of melonds. Set it in the settings.
 
-3dssavesync could not read the save folder from the emulator settings. Open **3dssavesync settings** and fill in the save folder of this emulator.
+3dssavesync could not read the save folder from the emulator settings. Open **3dssavesync** and fill in the save folder of this emulator.
 
 ### No save after the game
 
 > No save found after playing: … *(Aucune sauvegarde trouvée après la partie : …)*
 
-The game had no save before and after you played. If you saved in the game, the save folder or the save extension of this emulator is wrong. Fix them in **3dssavesync settings**.
+The game had no save before and after you played. If you saved in the game, the save folder or the save extension of this emulator is wrong. Fix them in **3dssavesync**.
 
 ### The emulator does not start
 
 > couldn't start mgba: …
 
-The emulator was moved or uninstalled. Open **3dssavesync settings** and fix its executable.
+The emulator was moved or uninstalled. Open **3dssavesync** and fix its executable.
 
 ### The frontend command and the settings do not match
 
@@ -118,15 +118,15 @@ The emulator was moved or uninstalled. Open **3dssavesync settings** and fix its
 > emulator not set up: …
 > Unknown ROM extension: …
 
-The frontend starts 3dssavesync with an emulator name or a ROM type that the settings do not have. Open **3dssavesync settings**, check the emulators, then click **Set up LaunchBox and ES-DE**. For a frontend you set up by hand, check its command in the [frontend guide](guide-frontends.md).
+The frontend starts 3dssavesync with an emulator name or a ROM type that the settings do not have. Open **3dssavesync**, check the emulators, then click **Set up LaunchBox and ES-DE**. For a frontend you set up by hand, check its command in the [frontend guide](guide-frontends.md).
 
 ### Games do not start after the program was deleted
 
-The program was deleted without the uninstall, so LaunchBox or ES-DE still start the games through it. Download the program again, open it, then use **Uninstall 3dssavesync** (part **Frontends and install**): it gives LaunchBox and ES-DE their original emulators back. By hand: in LaunchBox, **Tools**, **Manage**, **Emulators**, edit your original emulator and tick **Default Emulator** for its platforms, then delete the "(3dssavesync)" emulators. An emulator with its own title that still starts 3dssavesync (set up by versions 1 and 2): edit it and set **Application Path** back to the emulator program. In ES-DE, delete the `<command label="3dssavesync (…)">` lines from `custom_systems/es_systems.xml`.
+The program was deleted without the uninstall, so LaunchBox or ES-DE still start the games through it. Download the program again, open it, then use **Uninstall 3dssavesync** (part **Starting games**): it gives LaunchBox and ES-DE their original emulators back. By hand: in LaunchBox, **Tools**, **Manage**, **Emulators**, edit your original emulator and tick **Default Emulator** for its platforms, then delete the "(3dssavesync)" emulators. An emulator with its own title that still starts 3dssavesync (set up by versions 1 and 2): edit it and set **Application Path** back to the emulator program. In ES-DE, delete the `<command label="3dssavesync (…)">` lines from `custom_systems/es_systems.xml`.
 
 ### Games no longer sync after a frontend update
 
-EmuDeck and some updates rewrite the frontend files (ES-DE, LaunchBox). Close the frontend. Open **3dssavesync settings** and click **Set up LaunchBox and ES-DE**. What is already in place does not change. Or run `3dssavesync repair`.
+EmuDeck and some updates rewrite the frontend files (ES-DE, LaunchBox). Close the frontend. Open **3dssavesync** and click **Set up LaunchBox and ES-DE**. What is already in place does not change. Or run `3dssavesync repair`.
 
 > LaunchBox is open, so nothing was changed. Close LaunchBox and BigBox, then run the repair again.
 
@@ -156,12 +156,12 @@ A homebrew has no game code. A 3DS game is synced only when it is in the list of
 
 > Pokemon Radical Red.gba looks like Pokemon Fire Red.gba, which is already synced. It may be a ROM hack. [Sync separately / Same game, use this ROM / Play without syncing]
 > these ROMs contain the same game: … Keep only one, or add the others in the settings, ROM hacks section.
-> 3DS: 2 ROMs hold this game: keep only one, or add the others in the PC settings (ROM hacks), then prepare the SD card.
+> 3DS: 2 ROMs hold this game: keep only one, or add the others in the PC settings (ROM hacks), then pair the 3DS again.
 
 A ROM hack often keeps the game code of the original game (Radical Red keeps the code of Fire Red). 3dssavesync refuses to mix the two games. If it is the same game in another version of the ROM (a revision, a translation patch), choose **Same game, use this ROM**: this ROM syncs with the same save and is kept from now on. To give a hack its own save:
 
-1. Start the hack from your frontend (LaunchBox…). In the question, choose **Sync separately**. Or open **3dssavesync settings**, section **ROM hacks**, choose the ROM file, then click **Add**.
-2. If you also play the hack on the 3DS: in **3dssavesync settings**, click **Prepare the 3DS SD card** again. Keep the same ROM file name on the PC and on the SD card.
+1. Start the hack from your frontend (LaunchBox…). In the question, choose **Sync separately**. Or open **3dssavesync**, section **ROM hacks**, choose the ROM file, then click **Add**.
+2. If you also play the hack on the 3DS: in **3dssavesync**, click **Pair the 3DS** again. Keep the same ROM file name on the PC and on the SD card.
 
 Native 3DS games cannot have a separate save.
 
@@ -195,9 +195,9 @@ The emulator reloads a save state when the game starts. The state is older than 
 
 ### Some games of an emulator are not synced
 
-> GBA games not synced: mgba has no GBA ROM folder. Add it in "3dssavesync settings".
+> GBA games not synced: mgba has no GBA ROM folder. Add it in the settings.
 
-The **3dssavesync &lt;emulator&gt;** shortcut syncs the ROMs of the emulator ROM folders. Add the ROM folder of this system in **3dssavesync settings**.
+The **3dssavesync &lt;emulator&gt;** shortcut syncs the ROMs of the emulator ROM folders. Add the ROM folder of this system in **3dssavesync**.
 
 ### A file is in use, the disk is full, or access is denied
 
@@ -241,7 +241,7 @@ Each failure gives what to do, then a **Detail:** line (path, system error, HTTP
 
 > The SD card is write-protected. Take it out, slide the small lock switch on its side (or on the microSD adapter) up, put it back and try again. *(La carte SD est verrouillée en écriture. …)*
 
-The lock switch is on the left side of a full-size SD card or adapter. Slide it toward the contacts (up), then click **Prepare the 3DS SD card** again.
+The lock switch is on the left side of a full-size SD card or adapter. Slide it toward the contacts (up), then click **Pair the 3DS** again.
 
 ### Not enough space on the SD card for 3dssavesync.cia
 
@@ -253,7 +253,7 @@ The lock switch is on the left side of a full-size SD card or adapter. Slide it 
 
 > FBI isn't on the card. If it's already installed on the HOME Menu, ignore this message. … *(FBI n'est pas sur la carte. …)*
 
-Only a note: the card is prepared. FBI is the 3DS app that installs `.cia` files. If it is on your HOME menu, ignore the note. Otherwise, download `FBI.3dsx` from [FBI releases](https://github.com/nh-server/FBI-NH/releases/latest), copy it to the `3ds` folder of the card, and open it from the Homebrew Launcher.
+Only a note: the 3DS is paired. FBI is the 3DS app that installs `.cia` files. If it is on your HOME menu, ignore the note. Otherwise, download `FBI.3dsx` from [FBI releases](https://github.com/nh-server/FBI-NH/releases/latest), copy it to the `3ds` folder of the card, and open it from the Homebrew Launcher.
 
 ### The 3DS already has a newer version
 
@@ -274,8 +274,8 @@ The **Checks** list (settings page) says what to do on each line. The usual ones
 - **Server unreachable**: see [Server and network](#server-and-network); the line gives the same message.
 - **Save folder not found**: start a game once in the emulator (it creates the folder), or set the right folder in **Emulators** with the **Configure** button.
 - **LaunchBox: … isn't the default emulator yet** or **ES-DE isn't set up yet**: close LaunchBox (or ES-DE), then click **Set up LaunchBox and ES-DE**. In LaunchBox, someone chose the original emulator as default again; the repair sets the "(3dssavesync)" one back.
-- **The 3DS SD card hasn't been prepared from this PC yet**: prepare it once. The date is noted only after a success; a card prepared by hand or by FTP is not seen.
-- **The icon near the clock isn't running**: click **Save** to start it. Or turn it off in **Frontends and install**.
+- **The 3DS hasn't been paired from this PC yet**: put its SD card in the PC and click **Pair the 3DS** once. The date is noted only after a success; a card filled in by hand or by FTP is not seen.
+- **The icon near the clock isn't running**: click **Save** to start it. Or turn it off in **Starting games**.
 
 ### PC update messages
 
@@ -299,7 +299,7 @@ Try again later. If the message stays, download the program by hand from the [re
 > An update is already running in another tab or window. Wait for it to finish, then reload this page. *(Une mise à jour est déjà en cours …)*
 > Version 3.7.0 is already installed from another window. … *(La version 3.7.0 est déjà installée, depuis une autre fenêtre. …)*
 
-Another settings page did the update. Close this tab, then open the "3dssavesync settings" shortcut.
+Another settings page did the update. Close this tab, then open the "3dssavesync" shortcut.
 
 > Couldn't copy the program: the installed version is still running. Quit the icon near the clock, close the other 3dssavesync windows and save again. *(Impossible de copier le programme : la version installée est encore ouverte. …)*
 
@@ -322,7 +322,7 @@ Another program holds the file (an antivirus scan, a second settings page). Clos
 
 Rare. Open the folder of the program, and rename the file as the message says (for example `3dssavesync-3.6.1.exe` to `3dssavesync.exe`). Until then, LaunchBox, ES-DE and the shortcuts cannot start it.
 
-> Updated to 3.7.0. The settings page couldn't reopen. Open the "3dssavesync settings" shortcut. *(Mise à jour vers 3.7.0 terminée. Les réglages n'ont pas pu se rouvrir …)*
+> Updated to 3.7.0. The settings page couldn't reopen. Open the "3dssavesync" shortcut. *(Mise à jour vers 3.7.0 terminée. Les réglages n'ont pas pu se rouvrir …)*
 > The icon near the clock couldn't restart. It'll come back the next time you sign in. *(L'icône près de l'horloge n'a pas pu redémarrer. …)*
 
 The update is done. Open the shortcut, or log in again for the icon.
@@ -340,7 +340,7 @@ The 3DS cannot reach the server (`curl 6` or `curl 7`). With the local server, c
 1. The PC is on, and the local server runs. It starts with your session. The menu of the [icon near the clock](guide-pc.md#the-icon-near-the-clock) shows its state. To start it by hand, run `3dssavesync serve`.
 2. The 3DS and the PC are on the same home network. A guest Wi-Fi or a router with "AP isolation" or "client isolation" blocks the 3DS.
 3. Windows allows 3dssavesync on private networks: see [Windows Defender Firewall](#windows-defender-firewall-asks-about-3dssavesync).
-4. The PC address did not change. Open **3dssavesync settings** on the PC: compare the address it shows with the address in **SELECT** > **Server** on the 3DS. If they differ, prepare the SD card again. A DHCP reservation in your router keeps the PC address fixed.
+4. The PC address did not change. Open **3dssavesync** on the PC: compare the address it shows with the address in **SELECT** > **Server** on the 3DS. If they differ, click **Pair the 3DS** again with the SD card in the PC. A DHCP reservation in your router keeps the PC address fixed.
 5. A VPN runs on the PC? The first address can be wrong. Try one of the **Other addresses** of the settings page.
 
 With your own server, check the address in **SELECT** > **Server**.
@@ -351,11 +351,11 @@ With your own server, check the address in **SELECT** > **Server**.
 
 Turn on the Wi-Fi switch of the 3DS, and check its connection in the System Settings.
 
-### Token refused
+### Access code refused
 
-> Token refused: on the PC, prepare the SD card again, or copy the token from its settings (SELECT). *(Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT).)*
+> Access code refused: on the PC, pair the 3DS again, or copy the code from its settings (SELECT). *(Code d'accès refusé : sur le PC, associez de nouveau la 3DS, ou recopiez le code de ses réglages (SELECT).)*
 
-Copy the token from the PC settings page (box "To enter on the 3DS"), or prepare the SD card again. Check that it has no space.
+Copy the access code from the PC settings page (box "To enter on the 3DS"), or click **Pair the 3DS** again with the SD card in the PC. Check that it has no space.
 
 ### This address isn't a 3dssavesync server
 
@@ -396,15 +396,15 @@ Do what the message says.
 
 ### Server not read
 
-> Cannot read the server. … — games show **Unknown**, and the bottom line of the top screen shows "unavailable" in red.
+> Cannot read the server. … — games show **Unknown**, and the bottom line of the top screen shows "unavailable" in red. With the local server of a PC, the 3DS says "The PC isn't responding": check that the PC is on.
 
 The list shows your games, but their state is unknown. **A** and **START** do nothing until the server is read. Fix the reason given in the message, then press **Y**.
 
-### First start: enter the server and the token
+### First start: enter the server and the access code
 
-> Welcome! On the PC, the "Prepare the 3DS SD card" button fills in the server and the token. You can also enter them here. … *(Bienvenue ! Sur le PC, le bouton « Préparer la carte SD de la 3DS » remplit le serveur et le jeton. Vous pouvez aussi les entrer ici. …)*
+> Welcome! On the PC, the "Pair the 3DS" button fills in the server and the access code. You can also enter them here. … *(Bienvenue ! Sur le PC, le bouton « Associer la 3DS » remplit le serveur et le code d'accès. Vous pouvez aussi les entrer ici. …)*
 
-The 3DS SD card has no `config.ini`. Prepare the SD card from the PC settings page, or enter **Server** and **Token** on this screen (lines marked **Required**). **B** (**Test and continue**) tests the connection first; after a failure, **B** (**Continue anyway**) opens the list without a working server.
+The 3DS SD card has no `config.ini`. Click **Pair the 3DS** on the PC settings page (SD card in the PC), or enter **Server** and **Access code** on this screen (lines marked **Required**). **B** (**Test and continue**) tests the connection first; after a failure, **B** (**Continue anyway**) opens the list without a working server.
 
 ### A game is missing from the list
 
@@ -419,7 +419,7 @@ The 3DS SD card has no `config.ini`. Prepare the SD card from the PC settings pa
 
 ### Several ROMs hold this game
 
-> 2 ROMs hold this game. Keep one, or add the others to ROM hacks on the PC, then prepare the SD card. *(2 ROM contiennent ce jeu. Gardez-en une, ou ajoutez les autres aux ROM hacks sur le PC, puis préparez la carte SD.)*
+> 2 ROMs hold this game. Keep one, or add the others to ROM hacks on the PC, then pair the 3DS again. *(2 ROM contiennent ce jeu. Gardez-en une, ou ajoutez les autres aux ROM hacks sur le PC, puis associez de nouveau la 3DS.)*
 
 Two ROMs have the same game key (two copies, or a ROM hack), or give the same save file. 3dssavesync does not guess which one is right. Delete or move the extra ROM, or [give the hack its own save](#a-rom-hack-is-not-synced).
 
@@ -518,11 +518,11 @@ You built the app yourself from the source code. Install a release to get update
 
 The PC shows these messages in the settings page (**Test the connection**, **Save**), and in the "Sync failed" window before a game.
 
-### The server refuses this token
+### The server refuses this access code
 
-> The server rejected this token. Copy the exact token from the server.
+> The server rejected this access code. Copy the exact access code from the server.
 
-Copy the token again: from the local server box of the settings page, or from the `.env` file of your own server.
+Copy the access code again: from the local server box of the settings page, or from the `.env` file of your own server.
 
 ### This address does not lead to a 3dssavesync server (PC)
 
@@ -588,15 +588,15 @@ Type the full address, with its `https://` or `http://`.
 
 > … Your settings weren't saved.
 
-You clicked **Save** while the server was unreachable. Nothing changed. Fix the address or the token, then click **Save** again.
+You clicked **Save** while the server was unreachable. Nothing changed. Fix the address or the access code, then click **Save** again.
 
 ### Port already used
 
 > the local server can't start: another program is already using port 8765. Choose another port in the settings and enter the new address on the 3DS.
 
-Choose another port in **3dssavesync settings**, click **Save**, then prepare the 3DS SD card again.
+Choose another port in **3dssavesync**, click **Save**, then click **Pair the 3DS** again with the SD card in the PC.
 
-> no local server is set up. Choose "Local server on this PC" in the settings.
+> no local server is set up. Choose "On this PC" in the settings, Server part.
 
 `3dssavesync serve` needs the local server. Choose it in the settings page.
 
@@ -614,7 +614,7 @@ The 3DS trusts the Let's Encrypt root certificate, and the certificates in `sdmc
 
 > Sync failed … Play with the PC save? It'll be uploaded the next time you start a game. [Yes / No]
 
-3dssavesync could not reach the server before the game. The reason is on the lines above. "This PC's server is stopped": the icon near the clock was closed (**Quit**). Open **3dssavesync settings** and click **Save**: the local server starts again.
+3dssavesync could not reach the server before the game. The reason is on the lines above. "This PC's server is stopped": the icon near the clock was closed (**Quit**). Open **3dssavesync** and click **Save**: the local server starts again.
 
 - **Yes**: play with the save of the PC. It goes to the server at the next launch.
 - **No**: do not play now. Fix the reason first.
@@ -667,7 +667,7 @@ Each machine keeps its own game clock. The game progress is the same.
 
 The server keeps every version.
 
-1. Open the **3dssavesync settings** shortcut.
+1. Open the **3dssavesync** shortcut.
 2. In the **Games** part, choose the game.
 3. Click **Restore this version** on the version you want, then confirm.
 
@@ -693,5 +693,5 @@ Open an [issue](https://github.com/programgames/3dssavesync/issues) with:
 - the release you use (for example v3.5.0), your PC system, your emulator and frontend, local server or your own server;
 - the exact message, or a photo of the 3DS screen;
 - the log `3dssavesync.log`, next to `config.json` in the settings folder. Read it before you post it, and remove anything private.
-- on the 3DS, the journal `sdmc:/3ds/3dssavesync/journal.log`. It never holds your server address or token.
+- on the 3DS, the journal `sdmc:/3ds/3dssavesync/journal.log`. It never holds your server address or access code.
 - on Android, the app version (shown in **Settings**), your phone model and its Android version.

@@ -118,7 +118,8 @@ result_kind_t result_text(const result_t *r, const char *game, int english, char
                             "%s: %d ROMs hold this game. Keep one, or add the others to ROM hacks on the PC."), game, r->count);
         return KIND_FAILURE;
     case RESULT_OFFLINE:
-        snprintf(text, n, T("%s : serveur indisponible. Appuyez sur \xEE\x80\x83 pour réessayer.", "%s: server unavailable. Press \xEE\x80\x83 to try again."), game);
+        if (server_is_pc) snprintf(text, n, T("%s : le PC ne répond pas. Appuyez sur \xEE\x80\x83 pour réessayer.", "%s: the PC isn't responding. Press \xEE\x80\x83 to try again."), game);
+        else snprintf(text, n, T("%s : serveur indisponible. Appuyez sur \xEE\x80\x83 pour réessayer.", "%s: server unavailable. Press \xEE\x80\x83 to try again."), game);
         return KIND_FAILURE;
     case RESULT_ALREADY_IN_SYNC:
         snprintf(text, n, T("%s : déjà à jour.", "%s: already in sync."), game);

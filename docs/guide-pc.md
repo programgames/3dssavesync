@@ -4,7 +4,7 @@
 
 ## The settings page
 
-Double-click the program, or the **3dssavesync settings** shortcut. A settings page opens in your browser. Its address is local (`http://127.0.0.1:<port>/<secret>/`): only this PC can open it.
+Double-click the program, or the **3dssavesync** shortcut. A settings page opens: on Windows in a window of its own (Edge in app mode, without tabs or address bar), elsewhere in your browser. It opens on **Games**. Its address is local (`http://127.0.0.1:<port>/<secret>/`): only this PC can open it.
 
 ![Settings page](images/settings-en.png)
 
@@ -12,23 +12,23 @@ Double-click the program, or the **3dssavesync settings** shortcut. A settings p
 
 At the top, four badges show the state at a glance: server reachable or not, emulators ready, games on the server, and **Checks** ("All good" or "2 to do"). Click one to open its part. The menu on the left opens one part at a time; a number next to a part counts the lines of **Checks** left to do there. **Close settings**, at the bottom of the menu, stops the settings program. The parts:
 
-1. **Server**: **Local server on this PC (advised)**, the default, or **Personal server (advanced)** (address and token, button **Test the connection**). See the [server guide](guide-server.md).
-2. **3DS SD card** (after the server is saved): put the 3DS SD card in the PC and click **Prepare the 3DS SD card**. The address and token go into `3ds/3dssavesync/config.ini` on the card. The old file is copied first, and its other settings are kept. The page also copies `cias/3dssavesync.cia`, of the same version as the PC program (an older different file is copied first, with the date in its name). On the 3DS, open FBI, then **SD** > **cias** > **3dssavesync.cia** > **Install and delete CIA**. The page warns when FBI is not on the card ([FBI](https://github.com/nh-server/FBI-NH/releases/latest)). No card reader? Copy [3dssavesync.cia](https://github.com/programgames/3dssavesync/releases/latest/download/3dssavesync.cia) to the 3DS by FTP and install it with FBI. Then open **No SD card reader?**, click **Download config.ini** and copy it by FTP to `sdmc:/3ds/3dssavesync/`, or press **SELECT** in the 3DS app and enter the **Server** and **Token** that the page shows.
+1. **Server**: **On this PC (advised)**, the default, or **On my own server (advanced)** (address and access code, button **Test the connection**). See the [server guide](guide-server.md).
+2. **3DS SD card** (after the server is saved): put the 3DS SD card in the PC and click **Pair the 3DS**. The address and access code go into `3ds/3dssavesync/config.ini` on the card. The old file is copied first, and its other settings are kept. The page also copies `cias/3dssavesync.cia`, of the same version as the PC program (an older different file is copied first, with the date in its name). On the 3DS, open FBI, then **SD** > **cias** > **3dssavesync.cia** > **Install and delete CIA**. The page warns when FBI is not on the card ([FBI](https://github.com/nh-server/FBI-NH/releases/latest)). No card reader? Copy [3dssavesync.cia](https://github.com/programgames/3dssavesync/releases/latest/download/3dssavesync.cia) to the 3DS by FTP and install it with FBI. Then open **No SD card reader?**, click **Download config.ini** and copy it by FTP to `sdmc:/3ds/3dssavesync/`, or press **SELECT** in the 3DS app and enter the **Server** and **Access code** that the page shows.
 3. **Program**: copies the program to a fixed place, so that frontends and shortcuts always find it: `%LOCALAPPDATA%\Programs\3dssavesync` (Windows), `~/.local/bin` (Linux), `~/Applications/3dssavesync` (macOS). Portable version: this part is hidden, the program stays where it is.
 4. **Emulators**: one line per emulator of your settings, with a switch, its consoles, its state (**Ready**, **To check** with the same reason as in **Checks**, or **Not used**), **Open** (starts it without a game, with a sync before and after) and **Configure** (its save and ROM folders). Emulators found on the PC but not in your settings (PATH, usual folders, Flatpak, EmuDeck AppImages, `/Applications`, LaunchBox emulators) are off, under **Other emulators found on this PC**: turn on the ones to sync. **Add an emulator by hand** adds another one.
-5. **Frontends and install**: LaunchBox (Windows), ES-DE, **Set up LaunchBox and ES-DE**, one shortcut per emulator that has a ROM folder (**3dssavesync &lt;emulator&gt;**), the **3dssavesync settings** shortcut, and **Show the icon near the clock** (see [The icon near the clock](#the-icon-near-the-clock)).
+5. **Starting games**: LaunchBox (Windows), ES-DE, **Set up LaunchBox and ES-DE**, one shortcut per emulator that has a ROM folder (**3dssavesync &lt;emulator&gt;**), the **3dssavesync** shortcut, and **Show the icon near the clock** (see [The icon near the clock](#the-icon-near-the-clock)).
 6. **Games**: all your games on the server, by console, with a search and a sort by name or last save; Pokémon games also show their play time and trainer. Pick one to get back an old version of its save (see [Restore an old version](#restore-an-old-version)). **Sync all** syncs the games of every closed emulator without starting one: handy after playing outside your frontend, or to upload all your saves the first time. An open emulator is skipped, and a game in conflict is left as it is until you start it (it then asks which version to keep). The icon near the clock has the same **Sync all** item.
 7. **ROM hacks**: give a hack its own save (see [ROM hacks](#rom-hacks)).
-8. **Uninstall** (red box at the bottom of Frontends and install): gives LaunchBox and ES-DE their original emulators back, then moves the shortcuts and the program to the Recycle Bin (portable version: the program and its folder stay). See [ADR 0019](adr/0019-desinstallation.md).
-9. **Checks** ("Is everything ready?"): the lines left to do come first, each with a button that opens the right part; the good ones are folded under "N checks are fine". The server answers and accepts the token; each save folder of your emulators exists; LaunchBox has the "(3dssavesync)" emulator as default; ES-DE is set up; the 3DS SD card was prepared from this PC (date of the last success); the icon near the clock runs; a new version is out. Nothing is changed. **Check again** reads everything again.
+8. **Uninstall** (red box at the bottom of **Starting games**): gives LaunchBox and ES-DE their original emulators back, then moves the shortcuts and the program to the Recycle Bin (portable version: the program and its folder stay). See [ADR 0019](adr/0019-desinstallation.md).
+9. **Checks** ("Is everything ready?"): the lines left to do come first, each with a button that opens the right part; the good ones are folded under "N checks are fine". The server answers and accepts the access code; each save folder of your emulators exists; LaunchBox has the "(3dssavesync)" emulator as default; ES-DE is set up; the 3DS SD card was prepared from this PC (date of the last success); the icon near the clock runs; a new version is out. Nothing is changed. **Check again** reads everything again.
 
-The **Save** bar shows only on **Server**, **Emulators** and **Frontends and install**: the settings of these parts apply when you click **Save**. The buttons that do one thing (**Prepare the 3DS SD card**, **Set up LaunchBox and ES-DE**, **Restore this version**, **Add** a ROM hack, **Update**, **Uninstall 3dssavesync**) act at once. A personal server that isn't responding blocks the save. Every file that changes (`config.json`, frontend files) is copied first, with the date in its name. The token is never shown, except the address and token of the local server, in the box "Enter these on the 3DS". The program stops when you click **Close settings**, or 2 minutes after you close the tab.
+The **Save** bar shows only on **Server**, **Emulators** and **Starting games**: the settings of these parts apply when you click **Save**. The buttons that do one thing (**Pair the 3DS**, **Set up LaunchBox and ES-DE**, **Restore this version**, **Add** a ROM hack, **Update**, **Uninstall 3dssavesync**) act at once. A personal server that isn't responding blocks the save. Every file that changes (`config.json`, frontend files) is copied first, with the date in its name. The access code is never shown, except the address and access code of the local server, in the box "Enter these on the 3DS". The program stops when you click **Close settings**, or 2 minutes after you close the tab.
 
-**Set up the phone** (on **Server**, after the server is saved): **Show the QR code** shows a QR code with the saved address and token (for the local server, the same network address as for the 3DS). In the Android app, tap **Scan the PC's QR code** in **Settings**: see the [Android guide](guide-android.md). The QR code holds your token: keep it private, and click **Hide** when the phone is set up.
+**Set up the phone** (on **Server**, after the server is saved): **Show the QR code** shows a QR code with the saved address and access code (for the local server, the same network address as for the 3DS). In the Android app, tap **Scan the PC's QR code** in **Settings**: see the [Android guide](guide-android.md). The QR code holds your access code: keep it private, and click **Hide** when the phone is set up.
 
 No browser (SSH, Steam Deck in Game mode): `3dssavesync setup --no-browser` prints the address of the page, and `3dssavesync setup --text` asks the same questions in the terminal.
 
-**Set up LaunchBox and ES-DE**: after a frontend update or reset (EmuDeck rewrites the ES-DE files), close the frontend, open **3dssavesync settings** and click **Set up LaunchBox and ES-DE**. What is already in place does not change. Same in a terminal: `3dssavesync repair`.
+**Set up LaunchBox and ES-DE**: after a frontend update or reset (EmuDeck rewrites the ES-DE files), close the frontend, open **3dssavesync** and click **Set up LaunchBox and ES-DE**. What is already in place does not change. Same in a terminal: `3dssavesync repair`.
 
 Frontends to set up by hand (Steam ROM Manager, EmuDeck, RetroDECK, Playnite, RetroBat, Pegasus, Lutris, Attract-Mode): [frontend guide](guide-frontends.md).
 
@@ -44,7 +44,7 @@ The `portable.txt` file next to the program is what makes it portable: settings,
 
 ## Updates
 
-The version shows next to the page title and in the menu of the icon near the clock. Once a day, the settings page and the icon ask GitHub for the latest release (turn off **Check GitHub for updates once a day** in **Frontends and install** to stop it). A newer version shows a bar at the top of the page, a line in the **Checks** list, and **Update to version X** in the menu of the icon (it opens the page).
+The version shows next to the page title and in the menu of the icon near the clock. Once a day, the settings page and the icon ask GitHub for the latest release (turn off **Check GitHub for updates once a day** in **Starting games** to stop it). A newer version shows a bar at the top of the page, a line in the **Checks** list, and **Update to version X** in the menu of the icon (it opens the page).
 
 Click **Update**:
 
@@ -52,13 +52,13 @@ Click **Update**:
 2. The running program is renamed `3dssavesync-<old version>` (`.exe` on Windows), and the new one takes its name. On a failure, the old one stays in place. Portable version: the program in its folder is updated.
 3. The icon near the clock restarts, the settings open in a new tab, and the old page stops: close it.
 
-The old program stays next to the new one: delete it when you want, or rename it back to go back to it. Then prepare the 3DS SD card again: the card gets the `3dssavesync.cia` of the new version. A program you built yourself (version `dev`) never offers an update. See [ADR 0023](adr/0023-cia-inclus-et-mise-a-jour-du-pc.md).
+The old program stays next to the new one: delete it when you want, or rename it back to go back to it. Then click **Pair the 3DS** again with the SD card in the PC: the card gets the `3dssavesync.cia` of the new version. A program you built yourself (version `dev`) never offers an update. See [ADR 0023](adr/0023-cia-inclus-et-mise-a-jour-du-pc.md).
 
 ## The icon near the clock
 
 A 3dssavesync icon sits near the clock (Windows notification area, Linux system tray). It starts with your session. Right-click it:
 
-- **Open settings**: opens the settings page. On Windows, a double-click on the icon does the same; on Linux, a left click.
+- **Open 3dssavesync**: opens the settings page. On Windows, a double-click on the icon does the same; on Linux, a left click.
 - **Sync all**: syncs the games of every closed emulator now, then a notification gives the result.
 - **Upload now (N pending)**: only when uploads are pending (see [Pending uploads](#pending-uploads)). It uploads them now, then a notification gives the result.
 - **Update to version X**: only when a newer version is out. It opens the settings page, with its **Update** button (see [Updates](#updates)).
@@ -67,13 +67,13 @@ A 3dssavesync icon sits near the clock (Windows notification area, Linux system 
 
 - **Quit**: removes the icon until the next session. With a local server, the item reads **Quit (stops the local server)**: the local server stops with it. A game started then shows "This PC's server is stopped", with how to start it again (open the settings and click **Save**).
 
-The icon also syncs the games you start **without** 3dssavesync, for example by opening mGBA directly. When you close an emulator, it uploads the saves that changed. Every 15 minutes, it also gets the new versions from the server (from the 3DS, say) for the closed emulators, but only over a save that did not change since the last sync, and after a backup copy. On a conflict, a notification names the game and nothing is replaced: start the game through your frontend or shortcut to choose. A problem is notified once, not every 15 minutes nor at each close of an emulator; it is notified again only if it goes away and comes back. To turn this off, turn off **Also sync games started without 3dssavesync** in **Frontends and install**, then click **Save**. See [ADR 0024](adr/0024-synchro-sans-le-lanceur.md).
+The icon also syncs the games you start **without** 3dssavesync, for example by opening mGBA directly. When you close an emulator, it uploads the saves that changed. It also reads the server list all the time (local server: every 10 seconds; personal server: every minute). When the server has a version that this PC did not sync (from the 3DS, say), it gets it at once for the closed emulators, but only over a save that did not change since the last sync, and after a backup copy. Every 15 minutes, it syncs every closed emulator whatever the list says. On a conflict, a notification names the game and nothing is replaced: start the game through your frontend or shortcut to choose. A problem is notified once, not every 15 minutes nor at each close of an emulator; it is notified again only if it goes away and comes back. To turn this off, turn off **Also sync games started without 3dssavesync** in **Starting games**, then click **Save**. See [ADR 0024](adr/0024-synchro-sans-le-lanceur.md).
 
-To remove the icon, turn off **Show the icon near the clock** in the part **Frontends and install**, then click **Save**. The local server then starts alone with the session (`3dssavesync serve`), as before version 3.7. Each **Save** restarts the icon with the new settings. The uninstall stops it first, so that the program can go to the Recycle Bin.
+To remove the icon, turn off **Show the icon near the clock** in the part **Starting games**, then click **Save**. The local server then starts alone with the session (`3dssavesync serve`), as before version 3.7. Each **Save** restarts the icon with the new settings. The uninstall stops it first, so that the program can go to the Recycle Bin.
 
 - **Windows**: the icon can hide behind the arrow `^` of the taskbar. Drag it next to the clock to keep it visible.
 - **Linux**: KDE Plasma (Steam Deck in Desktop mode) shows it. GNOME shows it only with the extension **AppIndicator and KStatusNotifierItem Support** ([help](troubleshooting.md#the-icon-near-the-clock-does-not-show)).
-- **macOS**: no icon yet. Use the **3dssavesync settings** shortcut.
+- **macOS**: no icon yet. Use the **3dssavesync** shortcut.
 
 Command: `3dssavesync tray`. A second one stops at once, without a message. See [ADR 0022](adr/0022-icone-pres-de-l-horloge.md).
 
@@ -90,12 +90,12 @@ Another place: option `--config <file>`. Example: [`client/config.example.json`]
 
 | Field | Meaning |
 |---|---|
-| `url`, `jeton` | The server address and its token. |
+| `url`, `jeton` | The server address and its access code. |
 | `copies` | Folder of the backup copies (optional; default: `copies` next to `config.json`). |
 | `serveur_local` | Optional: `{"port": 8765, "donnees": "…"}` for `3dssavesync serve`; `url` is then `http://127.0.0.1:<port>`. See the [server guide](guide-server.md). |
 | `icone_horloge` | `false` only when the icon near the clock is turned off. Absent: the icon is shown. |
 | `verifier_maj` | `false` only when the update check is turned off. Absent: once a day (see [Updates](#updates)). |
-| `carte_preparee` | Date of the last successful **Prepare the 3DS SD card**, for the **Checks** list. |
+| `carte_preparee` | Date of the last successful **Pair the 3DS**, for the **Checks** list. |
 | `titres_3ds` | Optional: names of 3DS games, `{"<title ID>": "<name>"}`, shown in messages and backup copy names. Older versions synced only these 3DS games; now every 3DS game syncs (see [3DS games](#3ds-games-azahar)), and this list only gives names. |
 | `titres_3ds_off` | Optional: 3DS games that never sync, `["<title ID>", …]` (16 hexadecimal digits, as in the Azahar folder `title/00040000/<last 8 digits>`). See [3DS games](#3ds-games-azahar). |
 | `alias` | Optional: `{"<ROM file name without extension>": "<key>"}`, for a ROM hack that keeps the key of its original game. See [ROM hacks](#rom-hacks). |
@@ -106,7 +106,7 @@ Another place: option `--config <file>`. Example: [`client/config.example.json`]
 | `emulateurs.<name>.roms` | System → games folder (**Games folder (advised)** on the settings page). Used by the automatic sync, **Sync all** and the shortcuts (`launch`). |
 | `emulateurs.<name>.processus` | Optional: name of the process to wait for. Default: the executable name. Useful for a Flatpak started by a script. |
 
-Each entry of `emulateurs` syncs on its own: it has its own sync state (`bases/<name>.json`). This file also keeps a fingerprint of the server address and token (never the token itself): after a change of server or token, the sync state is forgotten, and each game that differs from the server asks which save to keep. The log is `3dssavesync.log`, next to `config.json`.
+Each entry of `emulateurs` syncs on its own: it has its own sync state (`bases/<name>.json`). This file also keeps a fingerprint of the server address and access code (never the access code itself): after a change of server or access code, the sync state is forgotten, and each game that differs from the server asks which save to keep. The log is `3dssavesync.log`, next to `config.json`.
 
 ## Profiles
 
@@ -218,7 +218,7 @@ The upload after a game failed (network cut, server off)? The save is written in
 
 The server keeps every version of every save. To make an old version the current one again:
 
-1. Open **3dssavesync settings**, part **Games**.
+1. Open **3dssavesync**, part **Games**.
 2. Choose the game. The page lists its last 30 versions: date, device, size, and play time and trainer for a Pokémon game. A 3DS game other than the Pokémon games has no play time.
 3. Click **Restore this version**, then confirm.
 
@@ -235,9 +235,9 @@ A ROM hack often keeps the game key of its original game (Pokémon Radical Red k
 - `run`: 3dssavesync remembers the ROM of each synced game. Another ROM with the same key asks a question: **Sync separately** gives the hack its own save; **Play without syncing** starts it without sync. If the remembered ROM no longer exists (renamed, moved), the new one takes its place.
 - `launch`: two ROMs with the same key in the `roms` folders are not synced; a notification names them.
 
-To give a hack its own save before its first start, open **3dssavesync settings**, section **ROM hacks**, choose the ROM file, then click **Add**. The list shows the hacks with their own save; **Remove** puts a hack back under the key of its original game.
+To give a hack its own save before its first start, open **3dssavesync**, section **ROM hacks**, choose the ROM file, then click **Add**. The list shows the hacks with their own save; **Remove** puts a hack back under the key of its original game.
 
-Then, for the 3DS, click **Prepare the 3DS SD card** again: it writes `sdmc:/3ds/3dssavesync/alias.ini`, so the 3DS gives the hack the same key as the PC. Keep the same ROM file name on the PC and on the SD card.
+Then, for the 3DS, click **Pair the 3DS** again: it writes `sdmc:/3ds/3dssavesync/alias.ini`, so the 3DS gives the hack the same key as the PC. Keep the same ROM file name on the PC and on the SD card.
 
 Behind the scenes, each hack gets an alias in `config.json` (`"alias": {"<ROM file name without extension>": "<key>"}`): a key of the ROM system that starts with a digit, such as `GBA-0A7K` (`0A7K` for DS, `GB-ALIAS-1F3C` for GB). No commercial game has such a key. The same ROM file name gives the same key on every PC.
 
@@ -266,6 +266,7 @@ ES-DE must be closed.
 
 - **Conflict**: three buttons before the game (**Use server save**, **Keep PC save**, **Don't play**), two after (**Keep PC save**, **Decide at the next start**). The window says where the other version stays: in the server history (settings, **Games**), or in the `copies` folder for the PC one. After a game that uploaded a save, a notification says so. Closing the window = the last button, the safest.
 - **State reloaded at start**, after a download: **Play anyway**, **Don't play**.
+- **Before a game** started from a frontend or with `run`: a notification says which save the game starts with, for example "Pokémon Emerald: save downloaded (uploaded from the 3DS 2 h ago)." or "save up to date". No notification for a game that the server does not have yet. Windows hides notifications while a full-screen program has the focus (**Do not disturb**): you then find it in the notification center.
 - **Information** (emulator already running, upload failed): a notification, nothing to confirm. The full text also goes to the log (`3dssavesync.log`).
 - **Notification time**: the system decides. Windows: the setting **Settings > Accessibility > Visual effects > Dismiss notifications after this amount of time** (5 seconds by default); 3dssavesync keeps each notification at least 8 seconds, or that time plus 1 second. After a game, 3dssavesync ends only when its notifications end. macOS: choose the **Alerts** style for 3dssavesync in **System Settings > Notifications**: an alert stays until you close it. Linux: 3dssavesync asks for 15 seconds; some desktops (GNOME) keep their own time.
 - **Two games at the same time** (a trade between Pokémon X and Y, for example): possible when both are started by 3dssavesync. Each one takes a lock (`en-cours` in the settings folder). Refused only if the same game already runs, or if the emulator was opened outside 3dssavesync (its game is then unknown). The same game twice (X and X) needs a second copy of the emulator, with its own save folder.

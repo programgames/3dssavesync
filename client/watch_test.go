@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -68,5 +70,47 @@ func TestAutoSyncText(t *testing.T) {
 	}
 	if s := autoSyncText(syncReport{problems: []string{"Synchronisation impossible."}}); !strings.HasSuffix(s, "impossible.") {
 		t.Errorf("échec seul, sans compteurs : %q", s)
+	}
+}
+
+// A Version this PC did not sync starts a pass, once: not the first read, not a Version this PC uploaded or
+// downloaded (its Base), not the same Version at the next read.
+func TestArrived(t *testing.T) {
+	list := func(pairs ...string) (l []Version) {
+		for i := 0; i < len(pairs); i += 2 {
+			l = append(l, Version{Code: pairs[i], Hash: pairs[i+1]})
+		}
+		return l
+	}
+	synced := map[string]bool{"BPEF\nb": true}
+	var seen map[string]string
+	for i, c := range []struct {
+		list []Version
+		want bool
+	}{
+		{list("ADAF", "a"), false},                          // first read
+		{list("ADAF", "a"), false},                          // nothing moved
+		{list("ADAF", "a", "BPEF", "b"), false},             // a Game this PC just uploaded
+		{list("ADAF", "c", "BPEF", "b"), true},              // the 3DS uploaded ADAF
+		{list("ADAF", "c", "BPEF", "b"), false},             // told once (a Conflict stays as it is)
+		{list("ADAF", "c", "BPEF", "b", "AXVE", "d"), true}, // a Game new on the server
+	} {
+		var got bool
+		if seen, got = arrived(seen, synced, c.list); got != c.want {
+			t.Errorf("lecture %d : %v, attendu %v", i+1, got, c.want)
+		}
+	}
+}
+
+// The Bases of every emulator count, and an unreadable file counts for nothing.
+func TestSyncedVersions(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "bases"), 0o755)
+	os.WriteFile(filepath.Join(dir, "bases", "mgba.json"), []byte(`{"GBA-BPEF": "b", "SERVEUR": "f"}`), 0o644)
+	os.WriteFile(filepath.Join(dir, "bases", "melonds.json"), []byte(`{"ADAF": "a"}`), 0o644)
+	os.WriteFile(filepath.Join(dir, "bases", "azahar.json"), []byte(`{`), 0o644)
+	s := syncedVersions(dir)
+	if !s["GBA-BPEF\nb"] || !s["ADAF\na"] || s["ADAF\nb"] || len(s) != 3 {
+		t.Errorf("Bases lues : %v", s)
 	}
 }

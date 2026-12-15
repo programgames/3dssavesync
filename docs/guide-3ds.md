@@ -2,6 +2,8 @@
 
 The 3dssavesync app lists your games with their state, and syncs them with the server.
 
+**When it opens, the app syncs everything**, as **START** does: it uploads what changed on the 3DS, then asks once before the downloads that replace a 3DS save. Conflicts and duplicates are left for you. Hold **B** to stop it: the transfer in progress ends first. To sync only when you press **START**, set `synchro_auto=0` in `config.ini` ([Files on the SD card](#files-on-the-sd-card)).
+
 ![3DS app: game list and details](images/homebrew-en-1.png)
 
 ## Buttons
@@ -12,7 +14,7 @@ The 3dssavesync app lists your games with their state, and syncs them with the s
 | **A** | the action of the game: upload, download, or resolve the conflict |
 | **X** | GB and GBA games, **How you start it**: from a HOME Menu icon (mGBA forwarder) or from the ROM list ([forwarder guide](guide-forwarders.md#switch-program-for-a-game-x-button-in-3dssavesync)) |
 | **Y** | read the server again |
-| **START** | sync all games. Conflicts and duplicates are skipped: the confirmation says so, and the summary counts the conflicts to resolve. One confirmation lists the downloads that replace a 3DS save. |
+| **START** | sync all games. Conflicts and duplicates are skipped: the confirmation says so, and the summary counts the conflicts to resolve. One confirmation lists the downloads that replace a 3DS save. Hold **B** to stop between two games. |
 | **SELECT** | settings |
 | **B** | quit |
 
@@ -27,7 +29,7 @@ You can also touch the buttons on the bottom screen.
 | To download | the server save is newer: **A** downloads it, after a backup |
 | Conflict | both changed since the last sync: **A** lets you choose (A keeps the 3DS save, X uses the server save, B does nothing). Only one goes on; the other stays in the History of the server, or in `copies/` for the 3DS one |
 | Duplicate | two ROMs give the same game: keep one, or [give the hack its own save](troubleshooting.md#a-rom-hack-is-not-synced) |
-| Unknown | the server is unavailable: press **Y** |
+| Unknown | the server is unavailable (with the local server of a PC: "The PC isn't responding"): press **Y** |
 
 The top of the list counts the games in each state (counters that do not fit are left out, "in sync" first). The bottom line shows the server, when it was read, and your place in the list. The bottom screen shows the details of the chosen game (**Since last sync**: which side changed), and the message of the last action in a band above the buttons: a red line on its left means a failure, green a success.
 
@@ -36,7 +38,7 @@ The top of the list counts the games in each state (counters that do not fit are
 | Line | Default | Meaning |
 |---|---|---|
 | Server | — | address of the server, for example `http://192.168.1.20:8765` (local server) or `https://saves.example.com` |
-| Token | — | the token of the server |
+| Access code | — | the access code of the server |
 | DS ROMs | `sdmc:/roms/nds` | DS ROM folder (TWiLight Menu++) |
 | DS saves | `sdmc:/roms/nds/saves` | TWiLight Menu++ default. Empty = next to the ROM. |
 | GB ROMs | `sdmc:/roms/gb` | GB and GBC ROM folder (TWiLight Menu++) |
@@ -44,13 +46,13 @@ The top of the list counts the games in each state (counters that do not fit are
 | GBA ROMs | `sdmc:/roms/gba` | GBA ROM folder |
 | GBA saves | empty | empty = next to the ROM (open_agb_firm with `useSavesFolder=false`). With `useSavesFolder=true`: `sdmc:/3ds/open_agb_firm/saves`. |
 | 3DS games | all | every native 3DS game with a save is synced. Untick a game to turn it off ([Native 3DS games](#native-3ds-games)). |
-| Connection | | **Not tested**, **OK** or the reason of the failure. **A** tests the address and the token. |
-| Phone | | **Android app** once **Server** and **Token** are set, otherwise what is missing. **A** shows the QR code of the Android app on the top screen: in the app, tap **Scan the PC's QR code** and point the phone at it. **B** closes it. The QR code holds the token: it shows only while it is open. |
+| Connection | | **Not tested**, **OK** or the reason of the failure. **A** tests the address and the access code. |
+| Phone | | **Android app** once **Server** and **Access code** are set, otherwise what is missing. **A** shows the QR code of the Android app on the top screen: in the app, tap **Scan the PC's QR code** and point the phone at it. **B** closes it. The QR code holds the access code: it shows only while it is open. |
 | Version | | the installed version and its state, for example `3.7.0 · Up to date` or `3.7.0 · 3.7.1 available`. **A** checks for a new version, then offers to install it ([Updates](#updates)). **Y** turns the daily check on or off; when it is off, the line ends with `· auto check off`. |
 
-A setting left empty shows its default in grey (**Next to the ROM**). **Server** and **Token** show **Required** while they are empty. The action of **A** is written on the right of the chosen line.
+A setting left empty shows its default in grey (**Next to the ROM**). **Server** and **Access code** show **Required** while they are empty. The action of **A** is written on the right of the chosen line.
 
-The PC fills in **Server** and **Token** when you prepare the SD card from its settings page. The other lines keep their value.
+The PC fills in **Server** and **Access code** when you click **Pair the 3DS** on its settings page, with the SD card in the PC. The other lines keep their value.
 
 ## ROMs in subfolders
 
@@ -72,12 +74,12 @@ All in `sdmc:/3ds/3dssavesync/`:
 
 | File | Content |
 |---|---|
-| `config.ini` | server, token, folders, list order, and `verifier_maj` (`0`: no daily update check, [Updates](#updates)) |
-| `base.ini` | the last synced state of each game, and the install date of each 3DS game: a game you install again asks before its new save replaces the server's. It also keeps a fingerprint of the server address and token (never the token itself): after you change either, every game that differs from the server asks which one to keep. Do not delete it: without it, every changed game shows a conflict. |
-| `journal.log` | what the app did: each upload, download and restore, with its result. Join it to a bug report. It never holds your server address or token. It stays small: past 128 KB it becomes `journal.log.1`. |
+| `config.ini` | server, access code, folders, list order, `verifier_maj` (`0`: no daily update check, [Updates](#updates)) and `synchro_auto` (`0`: no sync when the app opens) |
+| `base.ini` | the last synced state of each game, and the install date of each 3DS game: a game you install again asks before its new save replaces the server's. It also keeps a fingerprint of the server address and access code (never the access code itself): after you change either, every game that differs from the server asks which one to keep. Do not delete it: without it, every changed game shows a conflict. |
+| `journal.log` | what the app did: each upload, download and restore, with its result. Join it to a bug report. It never holds your server address or access code. It stays small: past 128 KB it becomes `journal.log.1`. |
 | `titres-off.ini` | the 3DS games you turned off, one title ID per line. Every other 3DS game with a save is synced. |
 | `titres.ini` | older versions only: the 3DS games to sync. This version reads it once, turns off the games it doesn't list, then no longer uses it. |
-| `alias.ini` | optional: ROM hacks with their own save, written by the PC (settings page, Prepare the 3DS SD card): `Pokemon Radical Red=GBA-0A7K` ([details](troubleshooting.md#a-rom-hack-is-not-synced)) |
+| `alias.ini` | optional: ROM hacks with their own save, written by the PC (settings page, **Pair the 3DS**): `Pokemon Radical Red=GBA-0A7K` ([details](troubleshooting.md#a-rom-hack-is-not-synced)) |
 | `maj.ini` | the day of the last update check, the latest version seen on GitHub, and the version that ran last (read by the PC: it does not copy an older `.cia` to the card) |
 | `copies/` | backup copies made before a save is replaced. The last 10 copies of each game are kept, older ones are removed. Copies made by an older version of the app are never removed: remove them by hand when you no longer need them. A 3DS game other than the 8 Pokémon games is copied as one `.tar` file that holds all of its save files. Extra data is copied the same way, in its own `.tar` file. |
 

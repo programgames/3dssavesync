@@ -252,8 +252,8 @@ func classify(err error) (text string, global bool) {
 	case err == nil:
 		return "", false
 	case cause == httpStatus && code == 401:
-		return tr("Le serveur refuse ce jeton. Recopiez le jeton exact du serveur.",
-			"The server rejected this token. Copy the exact token from the server."), true
+		return tr("Le serveur refuse ce code d'accès. Recopiez le code d'accès exact du serveur.",
+			"The server rejected this access code. Copy the exact access code from the server."), true
 	case cause == httpStatus && code == 404:
 		return tr("Cette adresse ne correspond pas à un serveur 3dssavesync. Vérifiez-la.",
 			"This address isn't a 3dssavesync server. Check it."), true
@@ -697,6 +697,25 @@ type damagedError string
 func (e damagedError) Error() string { return string(e) }
 
 // formatAge returns "2 h ago" from the age in seconds given by the server.
+// uploadedFrom says which device uploaded a Version and when, in the words of the user: "envoyée depuis la 3DS il y a
+// 2 h". The Client of a PC is the config.json entry of its emulator (clientName).
+func uploadedFrom(v *Version) string {
+	age := formatAge(v.Age)
+	if v.Client == restoreClient {
+		return strings.TrimSpace(tr("restaurée ", "restored ") + age)
+	}
+	device := v.Client + " (PC)"
+	switch v.Client {
+	case "3ds":
+		device = tr("la 3DS", "the 3DS")
+	case "android":
+		device = tr("le téléphone", "the phone")
+	case "pc", "":
+		device = tr("un PC", "a PC")
+	}
+	return strings.TrimSpace(fmt.Sprintf(tr("envoyée depuis %s %s", "uploaded from %s %s"), device, age))
+}
+
 func formatAge(age *int64) string {
 	switch {
 	case age == nil:
@@ -727,7 +746,7 @@ func resolveConflict(j *Game, l *Local, srv *Version, remote []byte, after bool)
 	if !mod.IsZero() {
 		pc = fmt.Sprintf(tr("modifiée le %s", "modified on %s"), mod.Format("02/01/2006 15:04"))
 	}
-	online := fmt.Sprintf(tr("envoyée par %s %s", "uploaded by %s %s"), srv.Client, formatAge(srv.Age))
+	online := uploadedFrom(srv)
 	if !isArchive(j) { // the Pokémon play time reads a raw /main, never an archive
 		if p, ok := pokemonPlayInfo(l.SRAM); ok {
 			pc += " · " + p

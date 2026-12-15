@@ -308,12 +308,12 @@ func cmdServe(config string) (int, error) {
 		return 1, err
 	}
 	if cfg.LocalServer == nil {
-		return 1, fmt.Errorf("%s", tr("aucun serveur local n'est configuré. Choisissez « Serveur local sur ce PC » dans les réglages.",
-			"no local server is set up. Choose \"Local server on this PC\" in the settings."))
+		return 1, fmt.Errorf("%s", tr("aucun serveur local n'est configuré. Choisissez « Sur ce PC » dans les réglages, partie Serveur.",
+			"no local server is set up. Choose \"On this PC\" in the settings, Server part."))
 	}
 	if strings.TrimSpace(cfg.Token) == "" { // "Bearer " would open every save to the network
-		return 1, fmt.Errorf("%s", tr("aucun jeton dans config.json : le serveur local ne démarre pas. Enregistrez de nouveau la page Serveur des réglages.",
-			"no token in config.json, so the local server doesn't start. Save the Server page of the settings again."))
+		return 1, fmt.Errorf("%s", tr("aucun code d'accès dans config.json : le serveur local ne démarre pas. Enregistrez de nouveau la page Serveur des réglages.",
+			"no access code in config.json, so the local server doesn't start. Save the Server page of the settings again."))
 	}
 	data := cfg.LocalServer.Data
 	if data == "" {
