@@ -57,7 +57,6 @@ void read_config(const char *path, config_t *c)
 {
     memset(c, 0, sizeof *c);
     c->check_update = 1;
-    c->auto_sync = 1;
     snprintf(c->roms, sizeof c->roms, "sdmc:/roms/nds");
     snprintf(c->saves, sizeof c->saves, "sdmc:/roms/nds/saves");
     snprintf(c->roms_gb, sizeof c->roms_gb, "sdmc:/roms/gb");   /* TWiLight: .sav next to the ROMs */

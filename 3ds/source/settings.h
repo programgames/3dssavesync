@@ -15,13 +15,13 @@
 int read_ini(const char *path, void (*entry)(void *ctx, const char *key, const char *value), void *ctx);
 
 /* config.ini: server, token, ROM and Save folders, order of the list ("tri": etat, nom or date; absent: etat), daily
- * update check at start ("verifier_maj": 0 = off; absent: on, ADR 0021), Sync all at start ("synchro_auto": 0 = off;
- * absent: on). */
+ * update check at start ("verifier_maj": 0 = off; absent: on, ADR 0021), Sync all at start ("synchro_auto": 1 = on;
+ * absent: off). */
 typedef struct {
     char url[256], token[256], roms[256], saves[256], roms_gb[256], saves_gb[256], roms_gba[256], saves_gba[256];
     int order;        /* order_t (filter.h) */
     int check_update; /* 0: no call to GitHub unless the user asks (A on the Version line) */
-    int auto_sync;    /* 0: no Sync all when the app starts; START still does it */
+    int auto_sync;    /* 1: Sync all when the app starts; 0 (default): only on START */
 } config_t;
 
 /* Defaults (TWiLight Menu++, open_agb_firm), then the lines of path. */
