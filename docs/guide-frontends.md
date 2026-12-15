@@ -8,7 +8,7 @@ Common rules:
 - `<name>` = the name of the emulator in `config.json`: `melonds`, `mgba`, `azahar`, `retroarch`, `vbam`, `sameboy`, `desmume`…
 - Always put `--emulator <name>` **before** the ROM.
 - Turn off the frontend's own save sync for DS, GB, GBA and 3DS (EmuDeck CloudSync, for example): two tools would upload the same saves.
-- After a frontend update or reset, open **3dssavesync settings** and click **Set up LaunchBox and ES-DE**.
+- After a frontend update or reset, open **3dssavesync** and click **Set up LaunchBox and ES-DE**.
 
 ## Steam ROM Manager (Steam Deck and desktop)
 

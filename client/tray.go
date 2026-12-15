@@ -43,7 +43,7 @@ type MenuItem struct {
 // trayMenuItems builds the menu from the state. pending: number of pending Uploads; server: local Server line
 // ("": none); update: newer version on GitHub ("": none), updated from the settings page.
 func trayMenuItems(pending int, server, update string) []MenuItem {
-	m := []MenuItem{{tr("Ouvrir les réglages", "Open settings"), "reglages"}}
+	m := []MenuItem{{tr("Ouvrir 3dssavesync", "Open 3dssavesync"), "reglages"}}
 	if update != "" {
 		m = append(m, MenuItem{fmt.Sprintf(tr("Mettre à jour vers la version %s", "Update to version %s"), update), "reglages"})
 	}
@@ -288,7 +288,7 @@ func cmdTray(config string) (int, error) {
 		switch action {
 		case "reglages":
 			if err := openDetached(executable(), withConfig([]string{"setup"}, config)); err != nil {
-				notify(tr("Impossible d'ouvrir les réglages. Utilisez le raccourci « 3dssavesync réglages ».", "Couldn't open the settings. Use the \"3dssavesync settings\" shortcut.") +
+				notify(tr("Impossible d'ouvrir les réglages. Utilisez le raccourci « 3dssavesync ».", "Couldn't open the settings. Use the \"3dssavesync\" shortcut.") +
 					"\n" + tr("Détail : ", "Detail: ") + err.Error())
 			}
 		case "envoyer":

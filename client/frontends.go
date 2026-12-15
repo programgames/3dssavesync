@@ -241,6 +241,21 @@ func repair(cfg *Config, launcher string) []string {
 	return report
 }
 
+// frontendName names the frontend in a message: the ones this program set up (config.json), else "votre frontend".
+func frontendName(cfg *Config) string {
+	var l []string
+	if cfg.Frontends["launchbox"] != "" {
+		l = append(l, "LaunchBox")
+	}
+	if cfg.Frontends["esde"] != "" {
+		l = append(l, "ES-DE")
+	}
+	if len(l) == 0 {
+		return tr("votre frontend", "your frontend")
+	}
+	return strings.Join(l, tr(" ou ", " or "))
+}
+
 // frontendEntries returns the config.json emulators for LaunchBox, and for ES-DE the first (by name) of each System.
 func frontendEntries(cfg *Config) ([]LBEntry, map[System]string) {
 	var lb []LBEntry

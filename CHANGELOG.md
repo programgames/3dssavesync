@@ -4,12 +4,20 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-12-15
+
 ### Added
 
 - **PC: download any version of a save.** In the settings, part **Games**, each version has a **Download** link: keep a copy, or use it in another emulator.
 
 ### Changed
 
+- **PC: a save from the 3DS reaches the PC in under a minute.** The icon near the clock now reads the server list all the time. A version this PC didn't sync (from the 3DS, the phone or another PC) starts a sync of the closed emulators at once: within about 10 seconds with the local server, about 1 minute with a personal server. Before, it could wait up to 15 minutes. The same rules apply: only over a save that didn't change since the last sync, after a backup copy, and a conflict is never settled alone.
+- **PC: a notification before the game says which save it starts with.** For example "Pokémon Emerald: save downloaded (uploaded from the 3DS 2 h ago)." or "Pokémon Emerald: save up to date (uploaded from mgba (PC) 3 d ago).". You see that the sync worked without opening the settings.
+- **PC: the settings open in their own window on Windows**, without tabs or address bar (Edge in app mode; the default browser if Edge is missing). They open on **Games**, now first in the menu, with the newest save first.
+- **Plainer words everywhere.** The token is now the **access code**. **Prepare the 3DS SD card** is now **Pair the 3DS**. The part **Frontends and install** is now **Starting games**. The server choice asks **Where to keep your saves**: **On this PC (advised)** or **On my own server (advanced)**. Messages name the device ("uploaded from the 3DS", "uploaded from mgba (PC)") and your frontend (LaunchBox, ES-DE). The settings shortcut and the icon menu say **3dssavesync** and **Open 3dssavesync**; the old "3dssavesync settings" shortcut is removed when the new one is made. Nothing changes in the files: `config.json` and `config.ini` keep the key `jeton`.
+- **3DS: "The PC isn't responding".** When the server is the local server of a PC and it doesn't answer, the 3DS names the PC and says to check that it is on.
+- **3DS: the app syncs everything when it opens.** It uploads what changed on the 3DS, then asks once before the downloads that replace a 3DS save, as **START** does. Conflicts are left for you. Hold **B** to stop a sync between two games. To turn this off, set `synchro_auto=0` in `sdmc:/3ds/3dssavesync/config.ini`.
 - **Faster save downloads on the 3DS.** The server now compresses a save when the device asks for it, and the 3DS app asks. A DS save that is mostly empty goes from 512 KB to a few KB. Update the server (Docker image or PC program) and the 3DS app to get it; an older one still works as before.
 - **3DS: closing the lid no longer cuts a Restore.** A Restore from the History now keeps the 3DS awake until the server has the version, as uploads and downloads already did.
 
@@ -289,7 +297,8 @@ First release under the name 3dssavesync.
 - A local server built into the PC program, or your own Docker server with automatic HTTPS.
 - A 3DS app for DS, Game Boy, GBA and native 3DS games, in French and English.
 
-[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.15.0...HEAD
+[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.16.0...HEAD
+[3.16.0]: https://github.com/programgames/3dssavesync/compare/v3.15.0...v3.16.0
 [3.15.0]: https://github.com/programgames/3dssavesync/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/programgames/3dssavesync/compare/v3.13.2...v3.14.0
 [3.13.2]: https://github.com/programgames/3dssavesync/compare/v3.13.1...v3.13.2

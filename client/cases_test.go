@@ -89,7 +89,7 @@ func TestRomHackAndAlias(t *testing.T) {
 	extracted := filepath.Join(tmp, "7-Zip", "Temp", "2", "Pokemon Rouge Feu.gba")
 	write(t, extracted, read(rf))
 	reset()
-	if run(extracted) != 0 || !played || len(questions) != 0 || len(notifications) != 0 || kept() != extracted {
+	if run(extracted) != 0 || !played || len(questions) != 0 || !only(notifications, "Pokemon Rouge Feu : sauvegarde à jour (envoyée depuis mgba (PC) à l'instant).") || kept() != extracted {
 		t.Errorf("questions %q, notifications %q, ROM retenue %q", questions, notifications, kept())
 	}
 
@@ -126,8 +126,8 @@ func TestRomHackAndAlias(t *testing.T) {
 	}
 	reset()
 	run(rr)
-	if len(questions) != 0 || len(notifications) != 0 {
-		t.Errorf("lancement suivant sans question ni message : %q %q", questions, notifications)
+	if len(questions) != 0 || !only(notifications, "Pokemon Radical Red : sauvegarde à jour (envoyée depuis mgba (PC) à l'instant).") {
+		t.Errorf("lancement suivant sans question, avec la preuve seule : %q %q", questions, notifications)
 	}
 
 	t.Log("ROM retenue disparue (déplacée, extraction temporaire) : la nouvelle est acceptée et retenue")
@@ -138,8 +138,8 @@ func TestRomHackAndAlias(t *testing.T) {
 		t.Fatal(err)
 	}
 	run(elsewhere)
-	if len(notifications) != 0 || len(questions) != 0 || kept() != elsewhere {
-		t.Errorf("acceptée sans message : %q %q, retenue %q", notifications, questions, kept())
+	if !only(notifications, "Pokemon Rouge Feu : sauvegarde à jour (envoyée depuis mgba (PC) à l'instant).") || len(questions) != 0 || kept() != elsewhere {
+		t.Errorf("acceptée avec la preuve seule : %q %q, retenue %q", notifications, questions, kept())
 	}
 
 	t.Log("Alias : le hack a sa propre Clé sur le serveur (espaces et minuscules acceptés)")
@@ -147,7 +147,8 @@ func TestRomHackAndAlias(t *testing.T) {
 	cfg.Alias = map[string]string{"Pokemon Radical Red": " gba-0rad "}
 	writeConfig(t, config, cfg)
 	run(rr)
-	if sha256Hex(current("GBA-0RAD")) != sha256Hex(r2) || sha256Hex(current("GBA-BPRE")) != sha256Hex(f1) || len(notifications) != 0 {
+	if sha256Hex(current("GBA-0RAD")) != sha256Hex(r2) || sha256Hex(current("GBA-BPRE")) != sha256Hex(f1) ||
+		!only(notifications, "Pokemon Radical Red : la sauvegarde de ce PC a été envoyée avant la partie.") {
 		t.Errorf("le hack doit partir sous GBA-0RAD : %q", notifications)
 	}
 
@@ -216,13 +217,14 @@ func TestSameGameOtherRom(t *testing.T) {
 	if run(r1) != 0 || !played || len(questions) != 1 || !strings.Contains(questions[0], "Même jeu") || !strings.Contains(questions[0], "ROM hack") {
 		t.Errorf("questions %q", questions)
 	}
-	if sha256Hex(read(filepath.Join(gba, "Pokemon Emeraude (Rev 1).sav"))) != sha256Hex(s0) || kept() != r1 || len(notifications) != 0 {
+	if sha256Hex(read(filepath.Join(gba, "Pokemon Emeraude (Rev 1).sav"))) != sha256Hex(s0) || kept() != r1 ||
+		!only(notifications, "Pokemon Emeraude (Rev 1) : sauvegarde récupérée (envoyée depuis mgba (PC) à l'instant).") {
 		t.Errorf("sauvegarde non récupérée, ou ROM retenue %q, notifications %q", kept(), notifications)
 	}
 	reset()
 	run(r1)
-	if len(questions) != 0 || len(notifications) != 0 {
-		t.Errorf("lancement suivant sans question ni message : %q %q", questions, notifications)
+	if len(questions) != 0 || !only(notifications, "Pokemon Emeraude (Rev 1) : sauvegarde à jour (envoyée depuis mgba (PC) à l'instant).") {
+		t.Errorf("lancement suivant sans question, avec la preuve seule : %q %q", questions, notifications)
 	}
 }
 
@@ -552,3 +554,6 @@ func TestSameContent(t *testing.T) {
 		t.Error("même contenu : oui ; dernier octet différent : non")
 	}
 }
+
+// only reports that l holds this text and nothing else.
+func only(l []string, text string) bool { return len(l) == 1 && l[0] == text }

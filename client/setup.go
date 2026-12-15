@@ -205,7 +205,7 @@ func textSetup(q *Questions, config string) error {
 		q.say("%s %s", tr("Configuration actuelle :", "Current configuration:"), config)
 		q.say("  1. %s", tr("Ajouter ou modifier un émulateur", "Add or change an emulator"))
 		q.say("  2. %s", tr("Configurer LaunchBox et ES-DE", "Set up LaunchBox and ES-DE"))
-		q.say("  3. %s", tr("Changer le serveur ou le jeton", "Change the server or token"))
+		q.say("  3. %s", tr("Changer le serveur ou le code d'accès", "Change the server or access code"))
 		q.say("  4. %s", tr("Tout reconfigurer", "Set up everything again"))
 		q.say("  5. %s", tr("Quitter", "Quit"))
 		switch q.text(tr("Choix", "Choice"), "1") {
@@ -307,12 +307,12 @@ func say3DS(q *Questions, cfg *Config) {
 	}
 	q.say("\n%s", tr("Sur la 3DS, ouvrez 3dssavesync, appuyez sur SELECT et entrez :", "On the 3DS, open 3dssavesync, press SELECT and enter:"))
 	q.say("  %s %s", tr("Serveur :", "Server:"), url)
-	q.say("  %s %s", tr("Jeton :", "Token:"), cfg.Token)
+	q.say("  %s %s", tr("Code d'accès :", "Token:"), cfg.Token)
 	if len(others) > 0 {
 		q.say("  %s %s", tr("Si la 3DS ne se connecte pas, essayez :", "If the 3DS can't connect, try:"), strings.Join(others, ", "))
 	}
-	q.say("%s", tr("Gardez ce jeton pour vous. N'ouvrez jamais ce port sur Internet depuis votre box.",
-		"Keep this token private. Never open this port to the Internet on your router."))
+	q.say("%s", tr("Gardez ce code d'accès pour vous. N'ouvrez jamais ce port sur Internet depuis votre box.",
+		"Keep this access code private. Never open this port to the Internet on your router."))
 }
 
 // saveConfig writes config.json: dated copy of the old one, then verified write. Nothing if nothing changed.
@@ -335,10 +335,10 @@ func jsonOf(c *Config) string { o, _ := json.Marshal(c); return string(o) }
 
 func serverStep(q *Questions, cfg *Config) error {
 	q.say("\n== %s ==", tr("Serveur", "Server"))
-	q.say("  1. %s", tr("Serveur personnel (avancé), déjà installé (Docker, adresse https://…) : synchronisation de n'importe où",
-		"Personal server (advanced), already set up (Docker, https://… address): sync from anywhere"))
-	q.say("  2. %s", tr("Serveur local sur ce PC (conseillé) : rien à installer, synchronisation à la maison quand le PC est allumé",
-		"Local server on this PC (advised): nothing to install, syncs at home while the PC is on"))
+	q.say("  1. %s", tr("Sur mon propre serveur (avancé), déjà installé (Docker, adresse https://…) : synchronisation de n'importe où",
+		"On my own server (advanced), already set up (Docker, https://… address): sync from anywhere"))
+	q.say("  2. %s", tr("Sur ce PC (conseillé) : rien à installer, synchronisation à la maison quand le PC est allumé",
+		"On this PC (advised): nothing to install, syncs at home while the PC is on"))
 	dflt := "1"
 	if cfg.LocalServer != nil || cfg.URL == "" { // first run: local server, nothing else to install
 		dflt = "2"
@@ -369,9 +369,9 @@ func serverStep(q *Questions, cfg *Config) error {
 	}
 	for {
 		cfg.URL = strings.TrimRight(q.text(tr("Adresse du serveur (https://…)", "Server address (https://…)"), cfg.URL), "/")
-		question := tr("Jeton (rien ne s'affiche pendant la saisie)", "Token (nothing shows as you type)")
+		question := tr("Code d'accès (rien ne s'affiche pendant la saisie)", "Access code (nothing shows as you type)")
 		if cfg.Token != "" {
-			question = tr("Jeton (Entrée pour garder l'actuel)", "Token (Enter to keep the current one)")
+			question = tr("Code d'accès (Entrée pour garder l'actuel)", "Access code (Enter to keep the current one)")
 		}
 		if j := q.secret(question); j != "" {
 			cfg.Token = j
@@ -779,11 +779,16 @@ func createShortcuts(q *Questions, cfg *Config) {
 		f, err := createShortcut("3dssavesync "+n, launcher, []string{"launch", n}, false)
 		showShortcut(q, f, err)
 	}
-	f, err := createShortcut(tr("3dssavesync réglages", "3dssavesync settings"), launcher, []string{"setup"}, false)
+	f, err := createShortcut("3dssavesync", launcher, []string{"setup"}, false)
 	showShortcut(q, f, err)
+	if err == nil { // this shortcut had another name before: without this, the old one stays beside the new one
+		for _, old := range []string{"3dssavesync réglages", "3dssavesync settings", "3dssavesync-réglages", "3dssavesync-settings"} {
+			os.RemoveAll(filepath.Join(filepath.Dir(f), strings.Replace(filepath.Base(f), "3dssavesync", old, 1)))
+		}
+	}
 	if len(noRoms) > 0 {
-		q.say(tr("Pas de raccourci pour %s, car aucun dossier de jeux n'est indiqué. Lancez ces jeux depuis votre frontend.",
-			"No shortcut for %s, because no games folder is set. Start these games from your frontend."), strings.Join(noRoms, ", "))
+		q.say(tr("Pas de raccourci pour %s, car aucun dossier de jeux n'est indiqué. Lancez ces jeux depuis %s.",
+			"No shortcut for %s, because no games folder is set. Start these games from %s."), strings.Join(noRoms, ", "), frontendName(cfg))
 	}
 }
 

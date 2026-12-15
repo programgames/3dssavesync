@@ -18,13 +18,13 @@
     <string name="settings_title">Server</string>
     <string name="server_address">Server address</string>
     <string name="server_address_help">Your 3dssavesync server and its port, for example 192.168.1.20:8080. Add https:// if it uses it.</string>
-    <string name="token">Token</string>
+    <string name="token">Access code</string>
     <string name="show">Show</string>
     <string name="hide">Hide</string>
     <string name="scan_qr">Scan the QR code</string>
-    <string name="scan_help">On the PC, open the 3dssavesync settings, go to Server and click \"Show the QR code\". On the 3DS, go to Settings > Phone and press A. Or type the address and token.</string>
-    <string name="scan_cancelled">Scan cancelled. Scan again, or type the address and token.</string>
-    <string name="scan_unavailable">The QR code scanner isn\'t ready on this phone (it needs Google Play services). Try again in a minute, or type the address and token.</string>
+    <string name="scan_help">On the PC, open the 3dssavesync settings, go to Server and click \"Show the QR code\". On the 3DS, go to Settings > Phone and press A. Or type the address and access code.</string>
+    <string name="scan_cancelled">Scan cancelled. Scan again, or type the address and access code.</string>
+    <string name="scan_unavailable">The QR code scanner isn\'t ready on this phone (it needs Google Play services). Try again in a minute, or type the address and access code.</string>
     <string name="scan_not_ours">This isn\'t the 3dssavesync QR code. Scan the one the PC shows in its settings, under Server, or the one the 3DS shows in Settings > Phone.</string>
     <string name="test_connection">Test the connection</string>
     <string name="testing">Testing the connection…</string>
@@ -186,7 +186,7 @@
     <!-- ROM hacks (ADR 0014) -->
     <string name="hacks_title">ROM hacks</string>
     <string name="hacks_text">A ROM hack often keeps the code of its original game, so the app could mix them up. Add the hack ROM here to give it its own save.</string>
-    <string name="hacks_same_key">The save key comes from the ROM file name, as on the PC. To sync the hack with the PC and the 3DS, add the same ROM file in the PC settings (ROM hacks), then prepare the 3DS SD card again.</string>
+    <string name="hacks_same_key">The save key comes from the ROM file name, as on the PC. To sync the hack with the PC and the 3DS, add the same ROM file in the PC settings (ROM hacks), then pair the 3DS again (SD card).</string>
     <string name="no_hack">No ROM hack.</string>
     <string name="hack_choose_rom">Choose the ROM</string>
     <string name="hack_no_file">No ROM chosen.</string>
@@ -251,7 +251,7 @@
     <string name="done_failed">Sync failed.</string>
 
     <!-- Problems: what happened and what to do; the technical detail is behind "Show details" -->
-    <string name="p_token">The server rejected this token. Scan the QR code of the PC or the 3DS again, or copy the exact token into Settings.</string>
+    <string name="p_token">The server rejected this access code. Scan the QR code of the PC or the 3DS again, or copy the exact access code into Settings.</string>
     <string name="p_not_server">This address isn\'t a 3dssavesync server. Check it in the settings.</string>
     <string name="p_too_large">Save too large for the server. Raise the size limit on the server or its proxy.</string>
     <string name="p_rejected">The server rejected this save (empty, too large or cut off). Try again.</string>

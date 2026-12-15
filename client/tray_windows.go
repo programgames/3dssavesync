@@ -118,8 +118,8 @@ func showIcon(menu func() []MenuItem, choose func(string), end <-chan struct{}) 
 	defer runtime.UnlockOSThread()
 	trayMenu, trayChoose = menu, choose
 	fail := func(what string, err error) error {
-		return fmt.Errorf("%s\n%s%s : %v", tr("Impossible d'afficher l'icône près de l'horloge. Ouvrez les réglages avec le raccourci « 3dssavesync réglages ».",
-			"Can't show the icon near the clock. Open the settings with the \"3dssavesync settings\" shortcut."), tr("Détail : ", "Detail: "), what, err)
+		return fmt.Errorf("%s\n%s%s : %v", tr("Impossible d'afficher l'icône près de l'horloge. Ouvrez les réglages avec le raccourci « 3dssavesync ».",
+			"Can't show the icon near the clock. Open the settings with the \"3dssavesync\" shortcut."), tr("Détail : ", "Detail: "), what, err)
 	}
 	instance, _, _ := kernel32.NewProc("GetModuleHandleW").Call(0)
 	class := u16("3dssavesync-tray")

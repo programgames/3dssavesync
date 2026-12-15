@@ -345,8 +345,8 @@ static void scan_dir(system_t s, const char *roms, const char *saves, const char
         if ((a = alias_of(&aliases, name))) {
             if (alias_key(s, a, key)) {
                 char t[200];
-                snprintf(t, sizeof t, T("Alias invalide pour « %.40s » : ROM non synchronisée. Préparez de nouveau la carte SD depuis le PC.",
-                                        "Invalid alias for \"%.40s\": ROM not synced. Prepare the SD card again from the PC."), name);
+                snprintf(t, sizeof t, T("Alias invalide pour « %.40s » : ROM non synchronisée. Associez de nouveau la 3DS depuis le PC.",
+                                        "Invalid alias for \"%.40s\": ROM not synced. Pair the 3DS again from the PC."), name);
                 add_alert(t);
                 continue;
             }
@@ -666,6 +666,7 @@ static int read_server(void)
 
     for (i = 0; i < game_count; i++) games[i].has_server = 0;
     server_read = 0;
+    server_is_pc = !strncmp(cfg.url, "http://", 7); /* the local server of a PC is the one case without https */
     snprintf(url, sizeof url, "%s/saves", cfg.url);
     status = net_get(url, cfg.token, &body, &size);
     if (status != 200) {
@@ -1392,6 +1393,7 @@ static void draw_list_top(void)
     if (!shown_count) {
         if (!loaded) snprintf(empty, sizeof empty, "%s", T("Lecture en cours…", "Reading…"));
         else if (!visible_count) snprintf(empty, sizeof empty, "%s", server_read ? T("Aucun jeu à afficher.", "No game to show.")
+                                                                      : server_is_pc ? T("Le PC ne répond pas, et aucune sauvegarde sur la 3DS.", "The PC isn't responding, and no save on the 3DS.")
                                                                       : T("Serveur indisponible, et aucune sauvegarde sur la 3DS.", "Server unavailable, and no save on the 3DS."));
         else if (query[0]) snprintf(empty, sizeof empty, T("Aucun jeu ne correspond à « %s ».%s", "No game matches \"%s\".%s"), query,
                                     tab_counts[TAB_ALL] ? T(" Changez d'onglet avec \xEE\x80\x84 et \xEE\x80\x85.", " Switch tabs with \xEE\x80\x84 and \xEE\x80\x85.") : "");
@@ -1449,8 +1451,8 @@ static const char *state_sentence(const game_t *j, char *t, size_t n)
     case STATUS_DUPLICATE:
         if (j->shares_save) snprintf(t, n, T("%d ROM ont ce nom de fichier et partageraient la même sauvegarde. Renommez-en une.",
                                          "%d ROMs have this file name and would share one save. Rename one."), j->rom_count);
-        else snprintf(t, n, T("%d ROM contiennent ce jeu. Gardez-en une, ou ajoutez les autres aux ROM hacks sur le PC, puis préparez la carte SD.",
-                              "%d ROMs hold this game. Keep one, or add the others to ROM hacks on the PC, then prepare the SD card."), j->rom_count);
+        else snprintf(t, n, T("%d ROM contiennent ce jeu. Gardez-en une, ou ajoutez les autres aux ROM hacks sur le PC, puis associez de nouveau la 3DS.",
+                              "%d ROMs hold this game. Keep one, or add the others to ROM hacks on the PC, then pair the 3DS again."), j->rom_count);
         return t;
     case STATUS_NOT_SYNCED:
         if (j->extdata) {
@@ -1468,7 +1470,9 @@ static const char *state_sentence(const game_t *j, char *t, size_t n)
                                  "The ROM of this Virtual Console game can't be read: its Key is unknown. This game is not synced, and nothing in it is changed.");
         return T("Ce jeu a des points de restauration : ils pourraient ramener une ancienne partie. Il n'est pas synchronisé, rien n'y est modifié.",
                  "This game has restore points that could bring an old game back. It is not synced, and nothing in it is changed.");
-    case STATUS_OFFLINE: return T("Serveur indisponible : état inconnu. \xEE\x80\x83 réessaie.", "Server unavailable: state unknown. \xEE\x80\x83 tries again.");
+    case STATUS_OFFLINE:
+        if (server_is_pc) return T("Le PC ne répond pas : état inconnu. \xEE\x80\x83 réessaie.", "The PC isn't responding: state unknown. \xEE\x80\x83 tries again.");
+        return T("Serveur indisponible : état inconnu. \xEE\x80\x83 réessaie.", "Server unavailable: state unknown. \xEE\x80\x83 tries again.");
     default: return T("La 3DS et le serveur ont la même sauvegarde. Après avoir joué, rouvrez 3dssavesync pour l'envoyer.",
                       "The 3DS and the server have the same save. After you play, open 3dssavesync again to upload it.");
     }
@@ -1621,7 +1625,7 @@ static void edit_search(char *q, size_t n)
 }
 
 static int test_state;        /* Connection line of the settings: 0 not tested, 1 OK, -1 failure (test_short) */
-static char test_short[80];  /* "Token refused": network_text up to the first ":", "." or "(" */
+static char test_short[80];  /* "Access code refused": network_text up to the first ":", "." or "(" */
 
 /* GET /saves: result in the message (text, then the technical line) and the Connection line. 1 if the connection works. */
 static int test_connection(void)
@@ -1631,6 +1635,7 @@ static int test_connection(void)
     size_t size;
     long status;
     show_progress(0, 0, "%s", T("Test de la connexion…", "Testing the connection…"));
+    server_is_pc = !strncmp(cfg.url, "http://", 7);
     snprintf(url, sizeof url, "%s/saves", cfg.url);
     status = net_get(url, cfg.token, &body, &size);
     if (status > 0) free(body);
@@ -1841,7 +1846,7 @@ static const struct {
 } SETTINGS[] = {
     { "Serveur", "Server", "Adresse du serveur, par exemple https://saves.exemple.fr, ou le serveur local du PC : http://192.168.1.20:8765",
       "Server address, for example https://saves.example.com, or the PC local server: http://192.168.1.20:8765", cfg.url, sizeof cfg.url },
-    { "Jeton", "Token", "Le mot de passe du serveur. Les réglages du PC le montrent, dans la partie Serveur.", "The server password. The PC settings show it, in the Server part.", cfg.token, sizeof cfg.token },
+    { "Code d'accès", "Access code", "Le mot de passe du serveur. Les réglages du PC le montrent, dans la partie Serveur.", "The server password. The PC settings show it, in the Server part.", cfg.token, sizeof cfg.token },
     { "ROM DS", "DS ROMs", "Dossier des ROM DS. TWiLight Menu++ : sdmc:/roms/nds", "DS ROM folder. TWiLight Menu++: sdmc:/roms/nds", cfg.roms, sizeof cfg.roms },
     { "Sauvegardes DS", "DS saves", "TWiLight Menu++ : sdmc:/roms/nds/saves. Vide = à côté de la ROM.", "TWiLight Menu++: sdmc:/roms/nds/saves. Empty = next to the ROM.",
       cfg.saves, sizeof cfg.saves },
@@ -1866,9 +1871,9 @@ static int setting_missing(int i)
 /* Phone line: what is missing for the QR code, NULL if the server and the token are set. */
 static const char *phone_missing(void)
 {
-    if (setting_missing(0) && setting_missing(1)) return T("Serveur et jeton à remplir", "Server and token required");
+    if (setting_missing(0) && setting_missing(1)) return T("Serveur et code à remplir", "Server and code required");
     if (setting_missing(0)) return T("Serveur à remplir", "Server required");
-    if (setting_missing(1)) return T("Jeton à remplir", "Token required");
+    if (setting_missing(1)) return T("Code d'accès à remplir", "Access code required");
     return NULL;
 }
 
@@ -2065,9 +2070,9 @@ static int settings_screen(int first)
 
         modal_begin(draw_settings_top);
         if (first) {
-            const char *b = T("Bienvenue ! Sur le PC, le bouton « Préparer la carte SD de la 3DS » remplit le serveur et le jeton. Vous pouvez aussi les entrer ici. "
+            const char *b = T("Bienvenue ! Sur le PC, le bouton « Associer la 3DS » remplit le serveur et le code d'accès. Vous pouvez aussi les entrer ici. "
                                   "Ensuite, ouvrez 3dssavesync avant et après chaque partie : la 3DS ne synchronise pas seule.",
-                                  "Welcome! On the PC, the \"Prepare the 3DS SD card\" button fills in the server and the token. You can also enter them here. "
+                                  "Welcome! On the PC, the \"Pair the 3DS\" button fills in the server and the access code. You can also enter them here. "
                                   "Then open 3dssavesync before and after you play: the 3DS doesn't sync on its own.");
             float h = screen_paragraph_height(0.45f, BOTTOM_WIDTH - 24, b) + 8;
             screen_rect(0, 0, BOTTOM_WIDTH, h, CARD);
@@ -2091,15 +2096,15 @@ static int settings_screen(int first)
             y += screen_paragraph(8, y, 0.45f, WHITE, TEXT_WIDTH, c < count ? T(SETTINGS[c].help, SETTINGS[c].help_en)
                                                          : c == LINE_TITLES ? T("Tous les jeux 3DS qui ont une sauvegarde sont synchronisés. Désactivez ici ceux à laisser de côté.",
                                                                                 "Every 3DS game with a save is synced. Turn off here the ones to leave out.")
-                                                         : c == LINE_PHONE ? T("Le QR code à scanner avec l'application Android : il contient l'adresse et le jeton du serveur.",
-                                                                               "The QR code to scan with the Android app: it holds the server address and token.")
+                                                         : c == LINE_PHONE ? T("Le QR code à scanner avec l'application Android : il contient l'adresse et le code d'accès du serveur.",
+                                                                               "The QR code to scan with the Android app: it holds the server address and access code.")
                                                          : c == LINE_ORDER ? T("Ordre des jeux dans la liste. À faire d'abord : les conflits, puis ce qu'il faut récupérer "
                                                                                "ou envoyer. Dernière partie : la sauvegarde la plus récente de la 3DS en premier ; "
                                                                                "les jeux sans date (dont les jeux 3DS) vont à la fin.",
                                                                                "Order of the games in the list. To do first: conflicts, then what to download or "
                                                                                "upload. Last played: the newest save on the 3DS first; games without a date "
                                                                                "(3DS games included) go last.")
-                                                                   : T("Vérifie l'adresse et le jeton du serveur.", "Checks the server address and token.")) + 6;
+                                                                   : T("Vérifie l'adresse et le code d'accès du serveur.", "Checks the server address and access code.")) + 6;
         }
         if (message[0]) draw_message(BAR_TOP_1);
         else if (c == LINE_VERSION && update_detail[0]) { /* last check: text, then its technical line (after the last line break) */
@@ -2400,7 +2405,8 @@ static void sync_one(game_t *j, int upload, int done, int total, int *ok_count, 
     int i = (int)(j - games);
     if (index_of(shown, shown_count, i) >= 0) list_cursor = index_of(shown, shown_count, i); /* the top screen follows the current game */
     progress_color = upload ? C_YELLOW : C_CYAN;
-    show_progress(done, total, "%s\n%s", upload ? T("Envoi", "Upload") : T("Récupération", "Download"), j->short_name);
+    show_progress(done, total, "%s\n%s", upload ? T("Envoi \xC2\xB7 maintenez \xEE\x80\x81 pour arrêter", "Upload \xC2\xB7 hold \xEE\x80\x81 to stop")
+                                               : T("Récupération \xC2\xB7 maintenez \xEE\x80\x81 pour arrêter", "Download \xC2\xB7 hold \xEE\x80\x81 to stop"), j->short_name);
     res = awake_transfer(j, upload);
     if (result_ok(&res)) ++*ok_count;
     else if (!(*failures)++) {
@@ -2410,27 +2416,37 @@ static void sync_one(game_t *j, int upload, int done, int total, int *ok_count, 
     read_local(j);
 }
 
+/* B held between two games stops Sync all: a long list must not lock the user out, above all at start, where nobody
+ * asked for it. The transfer in progress ends first. */
+static int stop_asked(void)
+{
+    hidScanInput();
+    return (hidKeysHeld() & KEY_B) != 0;
+}
+
 /* START: Uploads first, then the server read again, then Downloads: a Virtual Console game and the ROM or forwarder of
  * the same Key are two Local saves (ADR 0025), so what one uploads the other downloads in the same Sync all. Skips
  * Conflicts, Duplicates, Not synced and the Virtual Console games never started; one confirmation for the overwrites.
- * Then reads the server again, and the message says what was done. */
+ * Then reads the server again, and the message says what was done. B held stops it between two games. */
 static void sync_all(void)
 {
     char q[1300], first_text[512], first_detail[200], r[160];
     result_t first = make_result(RESULT_NONE, NULL); /* first failure, of first_game */
     const char *first_game = "";
     int i, overwrites = 0, uploads = 0, downloads = 0, conflicts = 0, skipped = 0, failures = 0, may_overwrite = 1, total = 0, done = 0;
-    int planned_uploads = 0, planned_downloads = 0;
+    int planned_uploads = 0, planned_downloads = 0, stopped = 0;
     u64 start = osGetTime();
 
     if (!server_read) {
-        set_message(C_RED, NULL, "%s", T("Serveur indisponible : appuyez sur \xEE\x80\x83 pour réessayer.", "Server unavailable: press \xEE\x80\x83 to try again."));
+        set_message(C_RED, NULL, "%s", server_is_pc ? T("Le PC ne répond pas : appuyez sur \xEE\x80\x83 pour réessayer.", "The PC isn't responding: press \xEE\x80\x83 to try again.")
+                                                    : T("Serveur indisponible : appuyez sur \xEE\x80\x83 pour réessayer.", "Server unavailable: press \xEE\x80\x83 to try again."));
         return;
     }
     operation = T("Tout synchroniser", "Sync all");
     for (i = 0; i < visible_count; i++) planned_uploads += games[visible[i]].status == STATUS_TO_UPLOAD;
-    for (i = 0; i < visible_count && planned_uploads; i++) /* uploads never overwrite a 3DS save: no question */
-        if (games[visible[i]].status == STATUS_TO_UPLOAD) sync_one(&games[visible[i]], 1, ++done, planned_uploads, &uploads, &failures, &first, &first_game);
+    for (i = 0; i < visible_count && planned_uploads && !stopped; i++) /* uploads never overwrite a 3DS save: no question */
+        if (games[visible[i]].status == STATUS_TO_UPLOAD && !(stopped = stop_asked()))
+            sync_one(&games[visible[i]], 1, ++done, planned_uploads, &uploads, &failures, &first, &first_game);
     if (planned_uploads) reread_server(); /* the other Local saves of the uploaded Keys are now To download */
     operation = NULL;
 
@@ -2458,12 +2474,13 @@ static void sync_all(void)
     if (overwrites > 8) snprintf(q + strlen(q), sizeof q - strlen(q), plural(overwrites - 8, english, T("… et %d autre\n", "… and %d more\n"), T("… et %d autres\n", "… and %d more\n")), overwrites - 8);
     if (conflicts) snprintf(q + strlen(q), sizeof q - strlen(q), "%s", T("\nLes conflits ne sont pas traités : réglez-les ensuite avec \xEE\x80\x80.",
                                                                 "\nConflicts are left as they are: resolve them afterwards with \xEE\x80\x80."));
-    if (overwrites) may_overwrite = confirm(T("Tout synchroniser", "Sync all"), NULL, q, NULL, T("Remplacer", "Replace"));
+    if (overwrites && !stopped) may_overwrite = confirm(T("Tout synchroniser", "Sync all"), NULL, q, NULL, T("Remplacer", "Replace"));
     for (i = 0; i < visible_count; i++) total += to_download(&games[visible[i]]) && (may_overwrite || !games[visible[i]].has_local);
     operation = T("Tout synchroniser", "Sync all");
     for (i = 0, done = 0; i < visible_count; i++) {
         game_t *j = &games[visible[i]];
-        if (to_download(j) && (may_overwrite || !j->has_local)) sync_one(j, 0, ++done, total, &downloads, &failures, &first, &first_game);
+        if (!stopped && to_download(j) && (may_overwrite || !j->has_local) && !(stopped = stop_asked()))
+            sync_one(j, 0, ++done, total, &downloads, &failures, &first, &first_game);
     }
     operation = NULL;
     progress_color = C_GREEN;
@@ -2471,6 +2488,10 @@ static void sync_all(void)
     /* Summary, then the first failure: the message of the last action says nothing about the others. */
     sync_summary(r, sizeof r, uploads, downloads, failures, conflicts, skipped, english);
     if (total || planned_uploads) snprintf(r + strlen(r), sizeof r - strlen(r), " \xC2\xB7 %llu s", (osGetTime() - start) / 1000);
+    if (stopped) {
+        snprintf(r + strlen(r), sizeof r - strlen(r), "%s", T(" \xC2\xB7 arrêté", " \xC2\xB7 stopped"));
+        while (aptMainLoop() && stop_asked()) gspWaitForVBlank(); /* B still held would leave the app (main loop) */
+    }
     result_text(&first, first_game, english, first_text, sizeof first_text, first_detail, sizeof first_detail); /* "game: reason", and its technical line */
     set_message(failures ? C_RED : total || planned_uploads ? C_GREEN : WHITE, first_detail, "%s%s%s%.199s", r, failures ? "\n" : "", failures > 1 ? T("Premier échec : ", "First failure: ") : "", first_text);
 }
@@ -2773,6 +2794,9 @@ int main(int argc, char **argv)
     if (!should_quit) refresh();
     show_alert();
     if (!should_quit && cfg.check_update) update_check_if_due(); /* verifier_maj=0: GitHub only on A, Version line */
+    /* Sync all at start (synchro_auto=0: only on START): the Uploads, then the usual question before a Download replaces
+     * a 3DS save. Not over a message of the start (settings taken over, failed connection test): START does it then. */
+    if (!should_quit && cfg.auto_sync && server_read && !message[0]) sync_all();
     while (!should_quit && aptMainLoop()) {
         u32 k;
         list_cursor = cursor;

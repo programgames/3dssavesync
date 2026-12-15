@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>{{t "3dssavesync - Réglages" "3dssavesync - Settings"}}</title>
+<title>3dssavesync</title>
 <style>
 /* Jetons : grille de 4 px, échelle de texte Fluent, couleurs vérifiées (texte 4,5:1, bordures de champ 3:1). */
 :root {
@@ -291,11 +291,11 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
 <div class="app">
 <nav id="menu" aria-label="{{t "Sections" "Sections"}}">
   <div class="marque"><b>3dssavesync</b><span class="legende" id="version"></span></div>
+  <button type="button" data-page="historique"><span>{{t "Jeux" "Games"}}</span></button>
   <button type="button" data-page="emulateurs"><span>{{t "Émulateurs" "Emulators"}}</span></button>
   <button type="button" data-page="serveur"><span>{{t "Serveur" "Server"}}</span></button>
   <button type="button" data-page="carte"><span>{{t "Carte SD 3DS" "3DS SD card"}}</span></button>
-  <button type="button" data-page="frontends"><span>{{t "Frontends et installation" "Frontends and install"}}</span></button>
-  <button type="button" data-page="historique"><span>{{t "Jeux" "Games"}}</span></button>
+  <button type="button" data-page="frontends"><span>{{t "Démarrage des jeux" "Starting games"}}</span></button>
   <button type="button" data-page="jeux3ds"><span>{{t "Jeux 3DS" "3DS games"}}</span></button>
   <button type="button" data-page="hacks"><span>{{t "ROM hacks" "ROM hacks"}}</span></button>
   <button type="button" data-page="verifs"><span>{{t "Vérifications" "Checks"}}</span></button>
@@ -353,19 +353,20 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
     <div class="entete"><h1 class="normal">{{t "Serveur" "Server"}}</h1><h1 class="seul-assistant">{{t "Installer 3dssavesync" "Set up 3dssavesync"}}</h1>
       <p class="seul-assistant">{{t "Synchronise vos sauvegardes DS, GB, GBA et 3DS entre la 3DS et ce PC. Choisissez d'abord où elles sont gardées." "Syncs your DS, GB, GBA and 3DS saves between the 3DS and this PC. First, choose where they're kept."}}</p></div>
     <div class="groupe">
-      <div class="choix-serveur" role="radiogroup" aria-label="{{t "Type de serveur" "Server type"}}">
-        <label><input type="radio" name="type" value="perso"><span><b>{{t "Serveur personnel (avancé)" "Personal server (advanced)"}}</b><span class="legende">{{t "Un serveur que vous avez déjà installé (Docker, adresse https://…), pour synchroniser de n'importe où." "A server you already set up (Docker, https://… address), to sync from anywhere."}}</span></span></label>
-        <label><input type="radio" name="type" value="local"><span><b>{{t "Serveur local sur ce PC (conseillé)" "Local server on this PC (advised)"}}</b><span class="legende">{{t "Rien à installer, synchronisation à la maison quand le PC est allumé." "Nothing to install, syncs at home while the PC is on."}}</span></span></label>
+      <div class="titre" id="ouGarder" style="padding: var(--e4) var(--e4) 0">{{t "Où garder vos sauvegardes ?" "Where do you keep your saves?"}}</div>
+      <div class="choix-serveur" role="radiogroup" aria-labelledby="ouGarder">
+        <label><input type="radio" name="type" value="perso"><span><b>{{t "Sur mon propre serveur (avancé)" "On my own server (advanced)"}}</b><span class="legende">{{t "Un serveur que vous avez déjà installé (Docker, adresse https://…), pour synchroniser de n'importe où." "A server you already set up (Docker, https://… address), to sync from anywhere."}}</span></span></label>
+        <label><input type="radio" name="type" value="local"><span><b>{{t "Sur ce PC (conseillé)" "On this PC (advised)"}}</b><span class="legende">{{t "Rien à installer, synchronisation à la maison quand le PC est allumé." "Nothing to install, syncs at home while the PC is on."}}</span></span></label>
       </div>
       <div id="perso" class="zone">
         <div class="champ"><label class="titre" for="url">{{t "Adresse du serveur" "Server address"}}</label><input type="text" id="url" placeholder="https://saves.example.com" autocomplete="off"></div>
-        <div class="champ"><label class="titre" for="jeton">{{t "Jeton (mot de passe du serveur)" "Token (the server password)"}}</label><input type="password" id="jeton" autocomplete="off">
-          <p class="legende masque" id="jetonAide">{{t "Laissez vide pour garder le jeton enregistré." "Leave empty to keep the saved token."}}</p></div>
+        <div class="champ"><label class="titre" for="jeton">{{t "Code d'accès (mot de passe du serveur)" "Access code (the server password)"}}</label><input type="password" id="jeton" autocomplete="off">
+          <p class="legende masque" id="jetonAide">{{t "Laissez vide pour garder le code d'accès enregistré." "Leave empty to keep the saved access code."}}</p></div>
         <div class="ligne-test"><button type="button" id="tester">{{t "Tester la connexion" "Test the connection"}}</button><span id="test" role="status"></span></div>
       </div>
       <div id="local" class="zone masque">
         <div class="champ"><label class="titre" for="port">Port</label><input type="number" id="port" class="court" min="1" max="65535"></div>
-        <p class="legende" style="margin-top:var(--e2)">{{t "Après l'enregistrement, cette page affiche l'adresse et le jeton à entrer sur la 3DS, et peut les écrire sur sa carte SD." "Once you save, this page shows the address and token for the 3DS, and can write them to its SD card."}}</p>
+        <p class="legende" style="margin-top:var(--e2)">{{t "Après l'enregistrement, cette page affiche l'adresse et le code d'accès à entrer sur la 3DS, et peut les écrire sur sa carte SD." "Once you save, this page shows the address and access code for the 3DS, and can write them to its SD card."}}</p>
         <p class="legende">{{t "Si Windows demande d'autoriser 3dssavesync sur le réseau, acceptez pour les réseaux privés : la 3DS doit pouvoir joindre ce PC." "If Windows asks to allow 3dssavesync on the network, allow it for private networks: the 3DS must be able to reach this PC."}}</p>
         <p class="message alerte compact">{{t "N'ouvrez jamais ce port sur Internet depuis votre box : la connexion n'est pas chiffrée." "Never open this port to the Internet on your router: the connection isn't encrypted."}}</p>
       </div>
@@ -373,28 +374,28 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
     <div class="groupe masque" id="sectionTelephone">
       <h2>{{t "Configurer le téléphone" "Set up the phone"}}</h2>
       <div class="reglage">
-        <div class="texte"><b>{{t "Application Android" "Android app"}}</b><span class="legende">{{t "Scannez ce QR code depuis l'écran Réglages de l'application. Elle reçoit l'adresse et le jeton, sans rien à taper." "Scan this QR code from the app's Settings screen. The app gets the address and token, with nothing to type."}}</span></div>
+        <div class="texte"><b>{{t "Application Android" "Android app"}}</b><span class="legende">{{t "Scannez ce QR code depuis l'écran Réglages de l'application. Elle reçoit l'adresse et le code d'accès, sans rien à taper." "Scan this QR code from the app's Settings screen. The app gets the address and access code, with nothing to type."}}</span></div>
         <button type="button" id="qrBouton">{{t "Afficher le QR code" "Show the QR code"}}</button>
       </div>
       <p id="qrEtat" role="status"></p>
       <div id="qrZone" class="masque">
-        <img id="qrImage" alt="{{t "QR code de l'adresse et du jeton" "QR code with the address and token"}}" style="display:block;width:260px;max-width:100%;image-rendering:pixelated;margin:var(--e3) auto">
-        <p class="message alerte compact">{{t "Ce QR code contient votre jeton. Gardez-le pour vous, ne le prenez pas en photo et ne le partagez pas." "This QR code holds your token. Keep it private: don't take a photo of it or share it."}}</p>
+        <img id="qrImage" alt="{{t "QR code de l'adresse et du code d'accès" "QR code with the address and access code"}}" style="display:block;width:260px;max-width:100%;image-rendering:pixelated;margin:var(--e3) auto">
+        <p class="message alerte compact">{{t "Ce QR code contient votre code d'accès. Gardez-le pour vous, ne le prenez pas en photo et ne le partagez pas." "This QR code holds your access code. Keep it private: don't take a photo of it or share it."}}</p>
       </div>
     </div>
   </section>
 
   <section id="sectionCarte" class="masque" data-page="carte">
     <div class="entete"><h1>{{t "Carte SD de la 3DS" "3DS SD card"}}</h1>
-      <p>{{t "Mettez la carte SD de la 3DS dans ce PC. 3dssavesync y écrit l'adresse et le jeton, et la 3DS se connectera toute seule. Le reste de la carte n'est pas modifié, et l'ancien config.ini est gardé en copie." "Put the 3DS SD card in this PC. 3dssavesync writes the address and token to it, so the 3DS connects by itself. Nothing else on the card changes, and the old config.ini is kept as a backup."}}</p></div>
+      <p>{{t "Mettez la carte SD de la 3DS dans ce PC. 3dssavesync y écrit l'adresse et le code d'accès, et la 3DS se connectera toute seule. Le reste de la carte n'est pas modifié, et l'ancien config.ini est gardé en copie." "Put the 3DS SD card in this PC. 3dssavesync writes the address and access code to it, so the 3DS connects by itself. Nothing else on the card changes, and the old config.ini is kept as a backup."}}</p></div>
     <div class="groupe">
       <ol class="etapes-carte">
         <li><b>{{t "Choisissez la carte SD" "Choose the SD card"}}</b>
           <div class="ligne"><div class="champ"><label class="titre" for="carte">{{t "Carte SD trouvée" "SD card found"}}</label><select id="carte"></select></div><button type="button" id="chercher">{{t "Chercher à nouveau" "Search again"}}</button></div>
           <div class="champ" style="margin-top:var(--e3)"><label class="titre" for="carteChemin">{{t "Ou indiquez le dossier de la carte SD" "Or enter the SD card folder"}}</label><input type="text" id="carteChemin" autocomplete="off"></div></li>
-        <li><b>{{t "Préparez la carte" "Prepare the card"}}</b>
+        <li><b>{{t "Associez la 3DS" "Pair the 3DS"}}</b>
           <p class="legende">{{t "Adresse pour la 3DS :" "Address for the 3DS:"}} <code id="adresseCarte"></code></p>
-          <div class="ligne"><button type="button" class="principal" id="preparer">{{t "Préparer la carte SD de la 3DS" "Prepare the 3DS SD card"}}</button></div>
+          <div class="ligne"><button type="button" class="principal" id="preparer">{{t "Associer la 3DS" "Pair the 3DS"}}</button></div>
           <ul id="carteEtat" role="status"></ul></li>
         <li><b>{{t "Installez l'application 3DS" "Install the 3DS app"}}</b>
           <p>{{t "La carte reçoit aussi l'application 3DS, à la même version que ce programme. Pour l'installer, ouvrez FBI sur la 3DS, puis SD > cias > 3dssavesync.cia > « Install and delete CIA »." "The card also gets the 3DS app, at the same version as this program. To install it, open FBI on the 3DS, then SD > cias > 3dssavesync.cia > \"Install and delete CIA\"."}}</p></li>
@@ -402,9 +403,9 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
       <details class="sans-lecteur">
         <summary>{{t "Pas de lecteur de carte SD ?" "No SD card reader?"}}</summary>
         <div>
-          <p>{{t "Passez cette étape. Récupérez 3dssavesync.cia sur la" "Skip this step. Get 3dssavesync.cia from the"}} <a id="lienCia" target="_blank" rel="noopener">{{t "page de cette version" "release page"}}</a>{{t ", copiez-le sur la 3DS par FTP et installez-le avec FBI. Ensuite, entrez l'adresse et le jeton dans 3dssavesync (touche SELECT), ou copiez config.ini par FTP :" ", copy it to the 3DS by FTP and install it with FBI. Then enter the address and token in 3dssavesync (SELECT button), or copy config.ini by FTP:"}}</p>
+          <p>{{t "Passez cette étape. Récupérez 3dssavesync.cia sur la" "Skip this step. Get 3dssavesync.cia from the"}} <a id="lienCia" target="_blank" rel="noopener">{{t "page de cette version" "release page"}}</a>{{t ", copiez-le sur la 3DS par FTP et installez-le avec FBI. Ensuite, entrez l'adresse et le code d'accès dans 3dssavesync (touche SELECT), ou copiez config.ini par FTP :" ", copy it to the 3DS by FTP and install it with FBI. Then enter the address and access code in 3dssavesync (SELECT button), or copy config.ini by FTP:"}}</p>
           <a class="bouton" href="config.ini" download>{{t "Télécharger config.ini" "Download config.ini"}}</a>
-          <p class="legende">{{t "Copiez-le par FTP dans sdmc:/3ds/3dssavesync/. Attention : ce fichier remet les dossiers de la 3DS à leurs valeurs par défaut, alors que la préparation de la carte SD les garde." "Copy it by FTP to sdmc:/3ds/3dssavesync/. Note: this file resets the 3DS folders to their defaults, while preparing the SD card keeps them."}}</p>
+          <p class="legende">{{t "Copiez-le par FTP dans sdmc:/3ds/3dssavesync/. Attention : ce fichier remet les dossiers de la 3DS à leurs valeurs par défaut, alors que « Associer la 3DS » les garde." "Copy it by FTP to sdmc:/3ds/3dssavesync/. Note: this file resets the 3DS folders to their defaults, while \"Pair the 3DS\" keeps them."}}</p>
         </div>
       </details>
     </div>
@@ -412,11 +413,11 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
 
   <section id="carteImpossible" class="masque" data-page="carte">
     <div class="entete"><h1>{{t "Carte SD de la 3DS" "3DS SD card"}}</h1></div>
-    <p class="message alerte">{{t "Impossible de préparer la carte SD pour l'instant : l'adresse du PC sur le réseau est introuvable. Vérifiez que le PC est connecté à la box et rouvrez les réglages." "Can't prepare the SD card yet: the PC's network address wasn't found. Check that the PC is connected to the router and open the settings again."}}</p>
+    <p class="message alerte">{{t "Impossible d'associer la 3DS pour l'instant : l'adresse du PC sur le réseau est introuvable. Vérifiez que le PC est connecté à la box et rouvrez les réglages." "Can't pair the 3DS yet: the PC's network address wasn't found. Check that the PC is connected to the router and open the settings again."}}</p>
   </section>
 
   <section data-page="frontends">
-    <div class="entete normal"><h1>{{t "Frontends et installation" "Frontends and install"}}</h1></div>
+    <div class="entete normal"><h1>{{t "Démarrage des jeux" "Starting games"}}</h1></div>
     <div class="groupe" id="sectionProgramme">
       <h2>{{t "Programme" "Program"}}</h2>
       <div class="reglage">
@@ -444,7 +445,7 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
     <div class="groupe">
       <h2>{{t "Ce PC" "This PC"}}</h2>
       <div class="reglage">
-        <div class="texte"><b>{{t "Créer un raccourci par émulateur, et le raccourci « 3dssavesync réglages »" "Create a shortcut for each emulator, plus the \"3dssavesync settings\" shortcut"}}</b></div>
+        <div class="texte"><b>{{t "Créer un raccourci par émulateur, et le raccourci « 3dssavesync »" "Create a shortcut for each emulator, plus the \"3dssavesync\" shortcut"}}</b></div>
         <input type="checkbox" class="interrupteur" id="raccourcis" aria-label="{{t "Créer les raccourcis" "Create the shortcuts"}}">
       </div>
       <div class="reglage masque" id="iconeLigne">
@@ -480,7 +481,7 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
         <div id="filtresConsole" class="filtres" role="group" aria-label="{{t "Console" "Console"}}"></div>
         <label class="titre" for="chercheJeu">{{t "Chercher un jeu" "Search for a game"}}</label>
         <input type="search" id="chercheJeu" autocomplete="off" placeholder="Pokémon">
-        <label class="tri">{{t "Trier par" "Sort by"}} <select id="triJeux"><option value="nom">{{t "Nom" "Name"}}</option><option value="date">{{t "Dernière sauvegarde" "Last save"}}</option></select></label>
+        <label class="tri">{{t "Trier par" "Sort by"}} <select id="triJeux"><option value="date">{{t "Dernière sauvegarde" "Last save"}}</option><option value="nom">{{t "Nom" "Name"}}</option></select></label>
         <ul id="listeJeux" class="jeux"></ul>
       </div>
       <div id="versions"></div>
@@ -498,7 +499,7 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
 
   <section id="sectionHacks" class="masque" data-page="hacks">
     <div class="entete"><h1>{{t "ROM hacks" "ROM hacks"}}</h1>
-      <p>{{t "Un ROM hack (jeu modifié par des fans) garde souvent le code du jeu d'origine, et 3dssavesync risque de les confondre. Ajoutez ici la ROM du hack pour lui donner sa propre sauvegarde. Pour la 3DS, préparez ensuite de nouveau la carte SD, et gardez sur la carte le même nom de fichier de ROM que sur ce PC : la 3DS reconnaît le hack par ce nom." "A ROM hack (a game modified by fans) often keeps the original game's code, so 3dssavesync could mix them up. Add the hack ROM here to give it its own save. For the 3DS, prepare the SD card again afterwards, and keep the same ROM file name on the card as on this PC: the 3DS knows the hack by this name."}}</p></div>
+      <p>{{t "Un ROM hack (jeu modifié par des fans) garde souvent le code du jeu d'origine, et 3dssavesync risque de les confondre. Ajoutez ici la ROM du hack pour lui donner sa propre sauvegarde. Pour la 3DS, associez ensuite de nouveau la 3DS (carte SD dans le PC), et gardez sur la carte le même nom de fichier de ROM que sur ce PC : la 3DS reconnaît le hack par ce nom." "A ROM hack (a game modified by fans) often keeps the original game's code, so 3dssavesync could mix them up. Add the hack ROM here to give it its own save. For the 3DS, pair the 3DS again afterwards (SD card in the PC), and keep the same ROM file name on the card as on this PC: the 3DS knows the hack by this name."}}</p></div>
     <div class="groupe">
       <div class="ajout-hack">
         <div><span class="titre">{{t "ROM du hack" "Hack ROM"}}</span>
@@ -525,8 +526,8 @@ body.assistant .barre .seul-assistant { display: inline-flex !important; }
     <div class="groupe">
       <h2>{{t "Au quotidien" "Every day"}}</h2>
       <p>{{t "Sur le PC : lancez vos jeux depuis votre frontend ou les raccourcis 3dssavesync. Quand vous fermez l'émulateur, la sauvegarde part toute seule." "On the PC: start your games from your frontend or the 3dssavesync shortcuts. When you close the emulator, the save goes up by itself."}}</p>
-      <p>{{t "Un jeu ouvert directement dans l'émulateur se synchronise aussi avec l'icône près de l'horloge, si elle est active. Mais les nouvelles versions du serveur arrivent alors toutes les 15 minutes : le frontend est plus sûr." "A game opened directly in the emulator also syncs with the icon near the clock, if it is on. But new versions from the server then arrive every 15 minutes: the frontend is safer."}}</p>
-      <p>{{t "Sur la 3DS : ouvrez 3dssavesync avant et après chaque partie, puis appuyez sur START pour tout synchroniser." "On the 3DS: open 3dssavesync before and after you play, then press START to sync everything."}}</p>
+      <p>{{t "Un jeu ouvert directement dans l'émulateur se synchronise aussi avec l'icône près de l'horloge, si elle est active : une sauvegarde envoyée par la 3DS arrive sur ce PC en moins d'une minute, si l'émulateur est fermé. Le frontend reste plus sûr : il vérifie juste avant la partie." "A game opened directly in the emulator also syncs with the icon near the clock, if it is on: a save uploaded by the 3DS reaches this PC in less than a minute, if the emulator is closed. The frontend is still safer: it checks just before the game."}}</p>
+      <p>{{t "Sur la 3DS : ouvrez 3dssavesync avant et après chaque partie. Il synchronise tout à l'ouverture, et demande avant de remplacer une sauvegarde de la 3DS." "On the 3DS: open 3dssavesync before and after you play. It syncs everything when it opens, and asks before it replaces a 3DS save."}}</p>
     </div>
     <p><button type="button" class="discret" id="reverifier">{{t "Vérifier de nouveau" "Check again"}}</button></p>
   </section>
@@ -583,11 +584,11 @@ const T = {
   colonnes: [{{t "Date" "Date"}}, {{t "Appareil" "Device"}}, {{t "Taille" "Size"}}, {{t "Partie" "Play time"}}, ""],
   sur3DS: {{t "Entrez-les sur la 3DS (3dssavesync, touche SELECT), ou écrivez-les sur sa carte SD plus bas" "Enter these on the 3DS (3dssavesync, SELECT button), or write them to its SD card below"}},
   adresse: {{t "Serveur" "Server"}},
-  jeton: {{t "Jeton (mot de passe du serveur)" "Token (the server password)"}},
+  jeton: {{t "Code d'accès (mot de passe du serveur)" "Access code (the server password)"}},
   copier: {{t "Copier" "Copy"}},
   copie: {{t "Copié." "Copied."}},
   autres: {{t "Si la 3DS ne se connecte pas, essayez ces adresses" "If the 3DS can't connect, try these addresses"}},
-  secret: {{t "Gardez ce jeton pour vous. N'ouvrez jamais ce port sur Internet depuis votre box." "Keep this token private. Never open this port to the Internet on your router."}},
+  secret: {{t "Gardez ce code d'accès pour vous. N'ouvrez jamais ce port sur Internet depuis votre box." "Keep this access code private. Never open this port to the Internet on your router."}},
   introuvable: {{t "Impossible de trouver l'adresse du PC sur le réseau. Vérifiez que le PC est connecté à la box." "Couldn't find the PC's network address. Check that the PC is connected to the router."}},
   aucuneCarte: {{t "Aucune carte SD de 3DS trouvée" "No 3DS SD card found"}},
   actuelle: {{t "Version actuelle" "Current version"}},
@@ -955,7 +956,7 @@ async function charger() {
   masquerQR(); // server saved again: a new QR code on the next click
   $("carteChemin").placeholder = etat.Windows ? "E:\\" : "/media/…";
   menu();
-  montrer(page && !document.querySelector(`#menu button[data-page="${page}"]`).classList.contains("masque") ? page : (etat.Existe ? "emulateurs" : "serveur"));
+  montrer(page && !document.querySelector(`#menu button[data-page="${page}"]`).classList.contains("masque") ? page : (etat.Existe ? "historique" : "serveur"));
   bandeauServeur();
   if (etat.Existe && etape === 0) verifs();
   if (etape) boutonsEtape();
@@ -1119,7 +1120,7 @@ function filtrer() {
     b.type = "button";
     if (j.Cle === jeuChoisi) b.setAttribute("aria-current", "true");
     const nom = texte("span", j.Nom || j.Cle); // la Clé seulement si aucun nom n'est connu
-    nom.append(texte("span", [j.Nom ? j.Cle : T.nomInconnu, parties && parties[j.Cle], age(j.Age), APPAREILS[j.Client] || j.Client].filter(Boolean).join(" · "), "cle"));
+    nom.append(texte("span", [j.Nom ? j.Cle : T.nomInconnu, parties && parties[j.Cle], age(j.Age), appareil(j.Client)].filter(Boolean).join(" · "), "cle"));
     b.append(SYS(consoleDe(j.Cle)), nom);
     b.onclick = () => { jeuChoisi = j.Cle; filtrer(); versions(j.Cle).catch(e => statut(T.erreur + e.message, "erreur")); };
     const li = document.createElement("li");
@@ -1139,7 +1140,9 @@ $("toutSynchro").onclick = async () => {
   $("toutSynchro").disabled = false;
 };
 
-const APPAREILS = {"3ds": "3DS", "pc": "PC", "restauration": {{t "restauration" "restore"}}};
+const APPAREILS = {"3ds": "3DS", "pc": "PC", "android": {{t "téléphone" "phone"}}, "restauration": {{t "restauration" "restore"}}};
+// A Client that is none of these is an emulator of a PC (its config.json entry).
+const appareil = c => APPAREILS[c] || (c && c + " (PC)");
 async function versions(cle, message, classe) {
   if (!cle) return statut("");
   statut(T.attente);
@@ -1155,7 +1158,7 @@ async function versions(cle, message, classe) {
   for (const v of r.Versions) {
     const ligne = document.createElement("tr");
     if (v.Courante) ligne.className = "actuelle";
-    ligne.append(texte("td", v.Date), texte("td", APPAREILS[v.Client] || v.Client), texte("td", v.Taille));
+    ligne.append(texte("td", v.Date), texte("td", appareil(v.Client)), texte("td", v.Taille));
     if (partie) ligne.append(texte("td", v.Partie));
     const action = document.createElement("td");
     if (v.Courante) action.append(texte("span", T.actuelle, "pastille ok"));

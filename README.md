@@ -61,19 +61,19 @@ About 10 minutes. Do the PC first: it prepares the 3DS for you.
    - **Windows**: double-click it. If Windows shows "Windows protected your PC", [here's what to do](docs/troubleshooting.md#windows-protected-your-pc).
    - **macOS**: the program is not signed. In a terminal, run `xattr -d com.apple.quarantine <file>` once, then double-click it.
    - **Linux**: run `chmod +x 3dssavesync-linux-amd64`, then `./3dssavesync-linux-amd64 setup`.
-2. **Follow the 4 steps of the settings page** that opens in your browser. On **Server**, keep **Local server on this PC** (the default). On **Emulators and frontends**, check the emulators it found and your frontends, then click **Save and continue**. If Windows asks about the firewall, allow **private networks**: otherwise the 3DS can't reach the PC.
-3. **Prepare the 3DS.** Put the 3DS SD card in the PC and click **Prepare the 3DS SD card**: it writes the server address and token, and copies `3dssavesync.cia` to the `cias` folder. Eject the card from the PC and put it back in the 3DS. Open FBI and go to **SD** > **cias** > **3dssavesync.cia** > **Install and delete CIA**. No FBI? Get [FBI.3dsx](https://github.com/nh-server/FBI-NH/releases/latest), copy it to the `3ds` folder of the card and open it from the Homebrew Launcher. No SD card reader? See the [PC guide](docs/guide-pc.md#the-settings-page).
+2. **Follow the 4 steps of the settings page** that opens in your browser. On **Server**, keep **On this PC** (the default): the PC keeps your saves. On **Emulators and frontends**, check the emulators it found and your frontends, then click **Save and continue**. If Windows asks about the firewall, allow **private networks**: otherwise the 3DS can't reach the PC.
+3. **Pair the 3DS.** Put the 3DS SD card in the PC and click **Pair the 3DS**: it writes the server address and access code, and copies `3dssavesync.cia` to the `cias` folder. Eject the card from the PC and put it back in the 3DS. Open FBI and go to **SD** > **cias** > **3dssavesync.cia** > **Install and delete CIA**. No FBI? Get [FBI.3dsx](https://github.com/nh-server/FBI-NH/releases/latest), copy it to the `3ds` folder of the card and open it from the Homebrew Launcher. No SD card reader? See the [PC guide](docs/guide-pc.md#the-settings-page).
 
-   To install or reinstall the app over Wi-Fi, open FBI, choose **Remote Install** > **Scan QR Code**, and scan this QR code. It always gives the latest `3dssavesync.cia`. The app still needs the server address and token from **Prepare the 3DS SD card**.
+   To install or reinstall the app over Wi-Fi, open FBI, choose **Remote Install** > **Scan QR Code**, and scan this QR code. It always gives the latest `3dssavesync.cia`. The app still needs the server address and access code from **Pair the 3DS**.
 
    <img src="docs/images/qr-cia.png" alt="QR code of the latest 3dssavesync.cia" width="160">
-4. **Check that it works.** Start **3dssavesync** from the HOME Menu: it connects to the PC on its own and lists your games. Press **START** to sync them all. On the PC, start one of these games from your frontend or from the **3dssavesync &lt;emulator&gt;** shortcut: you pick up where you left off. Save, quit, then open 3dssavesync on the 3DS: the game shows **Download**. Press **A** to get your save.
+4. **Check that it works.** Start **3dssavesync** from the HOME Menu: it connects to the PC on its own, lists your games and syncs them all. On the PC, start one of these games from your frontend or from the **3dssavesync &lt;emulator&gt;** shortcut: you pick up where you left off. Save, quit, then open 3dssavesync on the 3DS: the game shows **Download**. Press **A** to get your save.
 
 On **Everything is ready**, the settings page shows ✓ on each line, or what's left to do. Something does not work? Read [Troubleshooting](docs/troubleshooting.md).
 
 ### Two 3DS consoles
 
-Set up the PC once (steps 1 and 2), then do steps 3 and 4 for each console: **Prepare the 3DS SD card** writes the same server and token to each card. Both consoles then sync the same saves. Sync on one console before you play on the other, or you get a conflict ([FAQ](docs/faq.md#can-i-use-two-3ds-consoles)).
+Set up the PC once (steps 1 and 2), then do steps 3 and 4 for each console: **Pair the 3DS** writes the same server and access code to each card. Both consoles then sync the same saves. Sync on one console before you play on the other, or you get a conflict ([FAQ](docs/faq.md#can-i-use-two-3ds-consoles)).
 
 ### 3DS and Android
 
@@ -85,19 +85,19 @@ The Android app is a first version and not tested on many phones yet: start with
 
 ### Sync away from home
 
-The local server works only on your home network, while the PC is on. To sync from anywhere, run your own server on an always-on machine (NAS, Raspberry Pi) with Docker and HTTPS. The 3DS trusts a Let's Encrypt certificate, or your own CA if you add it to the SD card. Then choose **Personal server** on the PC settings page and prepare the 3DS SD card again. See the [server guide](docs/guide-server.md).
+The local server works only on your home network, while the PC is on. To sync from anywhere, run your own server on an always-on machine (NAS, Raspberry Pi) with Docker and HTTPS. The 3DS trusts a Let's Encrypt certificate, or your own CA if you add it to the SD card. Then choose **On my own server** on the PC settings page and prepare the 3DS SD card again. See the [server guide](docs/guide-server.md).
 
 **Portable version** (everything in one folder: `LaunchBox\ThirdParty\3dssavesync`, a USB drive, the SD card of a Steam Deck): see the [PC guide](docs/guide-pc.md#portable-version).
 
 ## Everyday use
 
 - **PC**: start your games from your frontend or the shortcuts, as before. Your save is uploaded when you close the emulator.
-- **3DS**: open 3dssavesync before and after you play. Press **START** to sync everything, or **A** on one game.
+- **3DS**: open 3dssavesync before and after you play. It syncs everything when it opens. Press **START** to sync again, or **A** on one game.
 - **Conflict** (you played on both sides): you choose which save to keep. The other one stays in the server history or in a backup copy.
-- **Get back an old version**: open the **3dssavesync settings** shortcut, go to **Games**, pick the game and the version, and click **Restore this version** (or run `3dssavesync restore`). Each device gets it at its next sync, after a backup.
+- **Get back an old version**: open the **3dssavesync** shortcut, go to **Games**, pick the game and the version, and click **Restore this version** (or run `3dssavesync restore`). Each device gets it at its next sync, after a backup.
 - **No network after a game on the PC**: the save stays on the PC and is uploaded the next time you start any game.
 - **Icon near the clock** (Windows, Linux KDE): right-click it to open the settings, upload pending saves now or see the local server address. More in the [PC guide](docs/guide-pc.md#the-icon-near-the-clock).
-- **Updates**: the settings page and the icon near the clock tell you when a new version is out. Click **Update** on the settings page and the program updates and restarts itself. For the 3DS app, update it from its settings (**SELECT** > **Update**), or prepare the SD card again. More in the [PC guide](docs/guide-pc.md#updates).
+- **Updates**: the settings page and the icon near the clock tell you when a new version is out. Click **Update** on the settings page and the program updates and restarts itself. For the 3DS app, update it from its settings (**SELECT** > **Update**), or click **Pair the 3DS** again with its SD card in the PC. More in the [PC guide](docs/guide-pc.md#updates).
 
 - **ROM hacks** (Radical Red and others) use the same game code as the original. 3dssavesync won't mix them up and offers to give the hack [its own save](docs/troubleshooting.md#a-rom-hack-is-not-synced).
 - **ROMs in subfolders** on the 3DS are found, up to 4 levels deep. Each save goes where your 3DS app expects it.
@@ -123,8 +123,8 @@ Native 3DS games: the 8 Pokémon games (X to Ultra Moon) sync their raw `main` f
 
 ## Limits and good to know
 
-- **No background sync on the 3DS.** The 3DS app syncs only while it is open, when you press **START** or **A**.
-- **PC**: a game syncs when it starts through 3dssavesync and when its emulator closes. With the [icon near the clock](docs/guide-pc.md#the-icon-near-the-clock) (Windows, Linux), the PC also syncs when you close an emulator you opened yourself, and every 15 minutes. macOS has no icon yet.
+- **No background sync on the 3DS.** The 3DS app syncs only while it is open: when it opens, and when you press **START** or **A**.
+- **PC**: a game syncs when it starts through 3dssavesync and when its emulator closes. With the [icon near the clock](docs/guide-pc.md#the-icon-near-the-clock) (Windows, Linux), the PC also syncs when you close an emulator you opened yourself, and gets a save from the 3DS in under a minute while the emulator is closed. macOS has no icon yet.
 - **Android**: the app syncs when you open it and tap **Sync all**, or a game's action. It can upload in the background (off by default), but it never downloads in the background ([Android guide](docs/guide-android.md#background-upload)).
 - **The local server on the PC works only on your home network**, while the PC is on. To sync from anywhere, run [your own server](docs/guide-server.md).
 - **Large 3DS saves**: on the 3DS, a 3DS game save larger than 16 MB, or with a file path longer than 100 characters, stays **Not synced**, with the reason under the game.
@@ -140,8 +140,8 @@ Native 3DS games: the 8 Pokémon games (X to Ultra Moon) sync their raw `main` f
 | Where | What |
 |---|---|
 | PC: `%APPDATA%\3dssavesync` (Windows), `~/.config/3dssavesync` (Linux), `~/Library/Application Support/3dssavesync` (macOS) | `config.json`, the log `3dssavesync.log`, backup copies in `copies/`, local server data in `serveur/` |
-| 3DS: `sdmc:/3ds/3dssavesync/` | `config.ini` (server, token, folders), `titres-off.ini` (3DS games turned off), the journal `journal.log`, backup copies in `copies/` |
-| Android: the app's own storage | settings and token (private to the app), backup copies in `Android/data/io.github.programgames.savesync/files/copies/` |
+| 3DS: `sdmc:/3ds/3dssavesync/` | `config.ini` (server, access code, folders), `titres-off.ini` (3DS games turned off), the journal `journal.log`, backup copies in `copies/` |
+| Android: the app's own storage | settings and access code (private to the app), backup copies in `Android/data/io.github.programgames.savesync/files/copies/` |
 | Server: `data/<game key>/` | every version of every save, never deleted |
 
 With the local server, nothing leaves your home network. Your saves stay in your emulator and 3DS app folders, as before.
@@ -149,7 +149,7 @@ With the local server, nothing leaves your home network. Your saves stay in your
 ## Uninstall
 
 1. Close LaunchBox and ES-DE.
-2. Open **3dssavesync settings**, part **Frontends and install**, then click **Uninstall 3dssavesync**.
+2. Open **3dssavesync**, part **Starting games**, then click **Uninstall 3dssavesync**.
 3. On the 3DS, open FBI, **Titles**, **3dssavesync**, **Delete Title**.
 
 LaunchBox and ES-DE get their original emulators back, so your games start as before. The shortcuts and the program go to the Recycle Bin (portable version: the program stays; delete its folder yourself). Your saves do not move; the settings, the backup copies and the local server data stay, and the report says where. Without the settings page: `3dssavesync uninstall`.
@@ -187,7 +187,7 @@ Planned:
 
 Ideas, if the need shows up:
 
-- One token per device, so that a lost device can be blocked without a new token on the others.
+- One access code per device, so that a lost device can be blocked without a new access code on the others.
 - A server command that moves old versions to a quarantine folder, to free disk space. Nothing would be deleted: you would empty that folder yourself.
 
 Set aside (not planned): GBA Virtual Console saves; a public hosted server.

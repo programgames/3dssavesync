@@ -6,7 +6,7 @@ New here? Start with the [README](../README.md): what 3dssavesync does and how t
 
 | Page | What it covers |
 |---|---|
-| [FAQ](faq.md) | short answers: missing game, wrong save, two consoles, lost SD card or token, Azahar, token safety |
+| [FAQ](faq.md) | short answers: missing game, wrong save, two consoles, lost SD card or access code, Azahar, access code safety |
 | [Troubleshooting](troubleshooting.md) | every message and problem, with its fix |
 | [PC guide](guide-pc.md) | settings page, first-start steps, checks, updates, emulators, `config.json`, commands, restore an old version, ROM hacks, LaunchBox, ES-DE |
 | [Android guide](guide-android.md) | first version of the Android app: emulators and their folders, game states, conflicts, backup copies |

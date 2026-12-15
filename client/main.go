@@ -369,7 +369,7 @@ func cmdRun(config, asked, rom string, rest []string) (int, error) {
 		notify(fmt.Sprintf(tr("Jeu lancé sans synchronisation : 3dssavesync ne sait pas lire ce format de ROM (%s). Utilisez une ROM .zip ou non compressée.",
 			"Game started without syncing: 3dssavesync can't read this ROM format (%s). Use a .zip or uncompressed ROM."), strings.ToLower(filepath.Ext(rom))))
 	}
-	return c.play(games, command, launchHint(e, p))
+	return c.play(games, command, launchHint(e, p), true)
 }
 
 // hint names the setting that loads a save state at start: it can replace a downloaded Version with older progress.
@@ -423,11 +423,11 @@ func cmdLaunch(config, name string) (int, error) {
 	}
 	if len(noRoms) > 0 {
 		notify(fmt.Sprintf(tr("%s s'ouvre sans synchronisation, car 3dssavesync ne connaît pas votre dossier de jeux %s. "+
-			"Lancez vos jeux depuis votre frontend, ou ajoutez ce dossier dans les réglages.",
+			"Lancez vos jeux depuis %s, ou ajoutez ce dossier dans les réglages.",
 			"%s is opening without sync because 3dssavesync doesn't know your %s games folder. "+
-				"Start your games from your frontend, or add this folder in the settings."), e.process(), strings.Join(noRoms, ", ")))
+				"Start your games from %s, or add this folder in the settings."), e.process(), strings.Join(noRoms, ", "), frontendName(c.cfg)))
 	}
-	return c.play(games, e.command(p, "", "", dir), launchHint(e, p))
+	return c.play(games, e.command(p, "", "", dir), launchHint(e, p), false)
 }
 
 // syncAll runs a Sync of every game of the configured emulators (Sync all: settings page, tray menu). Returns the
@@ -749,8 +749,25 @@ func (c *Client) extdata3DS(sdmc string, names map[string]string) []*Game {
 	return games
 }
 
+// proof is the notification before a game started alone (run): which save the game starts with, so that the user sees
+// the Sync without opening the settings. "" when the server has no Version of this game.
+func proof(name string, srv *Version, downloaded, uploaded bool) string {
+	if srv == nil {
+		return ""
+	}
+	from := uploadedFrom(srv)
+	switch {
+	case downloaded:
+		return fmt.Sprintf(tr("%s : sauvegarde récupérée (%s).", "%s: save downloaded (%s)."), name, from)
+	case uploaded:
+		return fmt.Sprintf(tr("%s : la sauvegarde de ce PC a été envoyée avant la partie.", "%s: this PC's save was uploaded before the game."), name)
+	}
+	return fmt.Sprintf(tr("%s : sauvegarde à jour (%s).", "%s: save up to date (%s)."), name, from)
+}
+
 // play runs the pending Uploads, the Sync before, the game, the Sync after. One read of the server list per pass.
-func (c *Client) play(games []*Game, command []string, hint string) (int, error) {
+// alone: one game started by run, which gets the proof notification.
+func (c *Client) play(games []*Game, command []string, hint string, alone bool) (int, error) {
 	c.resume() // same pass as the pre-game Sync: network down = a single timeout
 	var failures []string
 	localStopped := false // the local Server of this PC refused the connection: its process is not running
@@ -779,6 +796,13 @@ func (c *Client) play(games []*Game, command []string, hint string) (int, error)
 			tr("Jouer avec la sauvegarde du PC ? Elle sera envoyée au prochain lancement.", "Play with the PC save? It'll be uploaded the next time you start a game."), []string{tr("Oui", "Yes"), no})
 		if r == no {
 			return 0, nil
+		}
+	}
+	if alone && len(games) > 0 && len(failures) == 0 {
+		j := games[0]
+		srv, _ := c.serverVersion(c.name, j.Key)
+		if text := proof(j.Name, srv, c.downloaded, slices.Contains(c.uploaded, cmp.Or(j.Name, j.Key))); text != "" {
+			notify(text) // ponytail: a Windows notification, hidden while a full-screen app has the focus; an own window if BigBox users miss it
 		}
 	}
 	if hint != "" && c.downloaded {

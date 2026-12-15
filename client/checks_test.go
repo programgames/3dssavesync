@@ -70,15 +70,15 @@ func TestChecks(t *testing.T) {
 			t.Errorf("émulateur de la ligne %q : %q", v.Text, v.Emulator)
 		}
 	}
-	for _, expected := range []string{"serveur:Serveur injoignable : Le serveur refuse ce jeton", "emulateurs:mgba GB\u00a0: dossier des sauvegardes introuvable (" + filepath.Join(m, "absent"),
-		"frontends:ES-DE n'est pas encore configuré", "carte:La carte SD de la 3DS n'a pas encore été préparée",
+	for _, expected := range []string{"serveur:Serveur injoignable : Le serveur refuse ce code d'accès", "emulateurs:mgba GB\u00a0: dossier des sauvegardes introuvable (" + filepath.Join(m, "absent"),
+		"frontends:ES-DE n'est pas encore configuré", "carte:La 3DS n'a pas encore été associée depuis ce PC",
 		"dossier de jeux introuvable (" + filepath.Join(m, "absent-roms")} {
 		if !strings.Contains(todo, expected) {
 			t.Errorf("à faire : %q absent de\n%s", expected, todo)
 		}
 	}
 	if !strings.Contains(ok, "melonds DS : dossier des sauvegardes trouvé") || !strings.Contains(ok, "mgba GBA : dossier des sauvegardes trouvé") ||
-		!strings.Contains(ok, "Version de développement") || !strings.Contains(ok, "pas de dossier de jeux. Les jeux lancés depuis votre frontend") {
+		!strings.Contains(ok, "Version de développement") || !strings.Contains(ok, "pas de dossier de jeux. Les jeux lancés depuis ES-DE se synchronisent") {
 		t.Errorf("bons : %s", ok)
 	}
 
@@ -88,7 +88,7 @@ func TestChecks(t *testing.T) {
 	writeJSON(config, &cfg, true)
 	repair(&cfg, launcherOf(&cfg))
 	ok, todo = texts(func() []Check { l, _ := checks(config); return l }())
-	for _, expected := range []string{"Serveur joignable, jeton accepté.", "ES-DE configuré.", "Carte SD de la 3DS préparée le 2026-11-03 14:05."} {
+	for _, expected := range []string{"Serveur joignable, code d'accès accepté.", "ES-DE configuré.", "3DS associée le 2026-11-03 14:05 (carte SD)."} {
 		if !strings.Contains(ok, expected) {
 			t.Errorf("bon : %q absent de\n%s", expected, ok)
 		}
@@ -109,7 +109,7 @@ func TestChecks(t *testing.T) {
 		}
 		return ""
 	}
-	if c := card(); !strings.HasPrefix(c, "false La carte SD de la 3DS n'a pas encore été préparée") {
+	if c := card(); !strings.HasPrefix(c, "false La 3DS n'a pas encore été associée depuis ce PC") {
 		t.Errorf("rien de la 3DS : %q", c)
 	}
 	req, _ := http.NewRequest("PUT", server.URL+"/saves/IRBF", bytes.NewReader(make([]byte, 0x8000)))

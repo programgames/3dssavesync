@@ -38,7 +38,7 @@ func checks(config string) ([]Check, map[string]string) {
 	if err != nil {
 		add(false, "serveur", "%s%s\n%s%v", tr("Serveur injoignable : ", "Server unreachable: "), errorText(err), detail, err)
 	} else {
-		add(true, "serveur", "%s", tr("Serveur joignable, jeton accepté.", "Server reachable, token accepted."))
+		add(true, "serveur", "%s", tr("Serveur joignable, code d'accès accepté.", "Server reachable, access code accepted."))
 	}
 
 	l = append(l, emulatorChecks(&cfg)...)
@@ -50,8 +50,8 @@ func checks(config string) ([]Check, map[string]string) {
 		o, err := os.ReadFile(f)
 		switch m := missingLaunchBox(string(o), launcher, lb); {
 		case err != nil:
-			add(false, "frontends", "%s\n%s%v", tr("LaunchBox : Emulators.xml illisible. Vérifiez le dossier de LaunchBox dans Frontends.",
-				"LaunchBox: Emulators.xml cannot be read. Check the LaunchBox folder in Frontends."), detail, err)
+			add(false, "frontends", "%s\n%s%v", tr("LaunchBox : Emulators.xml illisible. Vérifiez le dossier de LaunchBox dans Démarrage des jeux.",
+				"LaunchBox: Emulators.xml cannot be read. Check the LaunchBox folder in Starting games."), detail, err)
 		case len(m) > 0:
 			add(false, "frontends", tr("LaunchBox : %s n'est pas encore l'émulateur par défaut. Fermez LaunchBox et cliquez sur « Configurer LaunchBox et ES-DE ».",
 				"LaunchBox: %s isn't the default emulator yet. Close LaunchBox and click \"Set up LaunchBox and ES-DE\"."), strings.Join(m, ", "))
@@ -75,12 +75,12 @@ func checks(config string) ([]Check, map[string]string) {
 	from3DS := slices.ContainsFunc(list, func(v Version) bool { return v.Client == "3ds" })
 	switch {
 	case cfg.PreparedCard != "":
-		add(true, "carte", tr("Carte SD de la 3DS préparée le %s.", "3DS SD card prepared on %s."), cfg.PreparedCard)
+		add(true, "carte", tr("3DS associée le %s (carte SD).", "3DS paired on %s (SD card)."), cfg.PreparedCard)
 	case from3DS:
 		add(true, "carte", "%s", tr("La 3DS synchronise déjà avec ce serveur.", "The 3DS already syncs with this server."))
 	default:
-		add(false, "carte", "%s", tr("La carte SD de la 3DS n'a pas encore été préparée depuis ce PC. Mettez-la dans le PC et cliquez sur « Préparer la carte SD de la 3DS ».",
-			"The 3DS SD card hasn't been prepared from this PC yet. Put it in the PC and click \"Prepare the 3DS SD card\"."))
+		add(false, "carte", "%s", tr("La 3DS n'a pas encore été associée depuis ce PC. Mettez sa carte SD dans le PC et cliquez sur « Associer la 3DS ».",
+			"The 3DS hasn't been paired from this PC yet. Put its SD card in the PC and click \"Pair the 3DS\"."))
 	}
 
 	if cfg.trayIcon() && trayAvailable {
@@ -162,8 +162,8 @@ func emulatorChecks(cfg *Config) []Check {
 			switch {
 			case s == "3DS":
 			case len(folders) == 0:
-				add(true, "emulateurs", tr("%s %s : pas de dossier de jeux. Les jeux lancés depuis votre frontend se synchronisent quand même. Pour les inclure dans la synchro automatique et « Tout synchroniser », indiquez ce dossier dans Émulateurs, bouton « Régler ».",
-					"%s %s: no games folder. Games you start from your frontend still sync. To include them in automatic sync and \"Sync all\", set this folder in Emulators with the \"Configure\" button."), n, s)
+				add(true, "emulateurs", tr("%s %s : pas de dossier de jeux. Les jeux lancés depuis %[3]s se synchronisent quand même. Pour les inclure dans la synchro automatique et « Tout synchroniser », indiquez ce dossier dans Émulateurs, bouton « Régler ».",
+					"%s %s: no games folder. Games you start from %[3]s still sync. To include them in automatic sync and \"Sync all\", set this folder in Emulators with the \"Configure\" button."), n, s, frontendName(cfg))
 			case len(missing) > 0:
 				add(false, "emulateurs", tr("%s %s : dossier de jeux introuvable (%s). Indiquez le bon dossier dans Émulateurs, bouton « Régler ».",
 					"%s %s: games folder not found (%s). Set the right folder in Emulators with the \"Configure\" button."), n, s, strings.Join(missing, ", "))

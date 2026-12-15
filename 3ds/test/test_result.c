@@ -2,6 +2,7 @@
  * Built on the PC: gcc -std=c99 -I source source/errors.c source/text.c source/result.c test/test_result.c -o /tmp/s && /tmp/s */
 #include <stdio.h>
 #include <string.h>
+#include "errors.h"
 #include "result.h"
 
 static int failures;
@@ -47,7 +48,7 @@ int main(void)
     expect(make(RESULT_UPLOAD_CONFLICT, ""), 1, KIND_FAILURE, "Zelda: conflict, the server changed meanwhile.", "");
     r = make(RESULT_UPLOAD_FAILED, URL);
     r.status = 401;
-    expect(r, 0, KIND_FAILURE, "Zelda : envoi impossible. Jeton refusé : sur le PC, préparez de nouveau la carte SD, ou recopiez le jeton de ses réglages (SELECT).",
+    expect(r, 0, KIND_FAILURE, "Zelda : envoi impossible. Code d'accès refusé : sur le PC, associez de nouveau la 3DS, ou recopiez le code de ses réglages (SELECT).",
            "HTTP 401 \xC2\xB7 https://saves.example.com/saves/AZEP");
     expect(make(RESULT_DOWNLOADED, ""), 0, KIND_SUCCESS, "Zelda : récupéré du serveur.", "");
     r = make(RESULT_DOWNLOAD_FAILED, URL);
@@ -111,6 +112,9 @@ int main(void)
     r.count = 3;
     expect(r, 1, KIND_FAILURE, "Zelda: 3 ROMs hold this game. Keep one, or add the others to ROM hacks on the PC.", "");
     expect(make(RESULT_OFFLINE, ""), 0, KIND_FAILURE, "Zelda : serveur indisponible. Appuyez sur \xEE\x80\x83 pour réessayer.", "");
+    server_is_pc = 1;
+    expect(make(RESULT_OFFLINE, ""), 0, KIND_FAILURE, "Zelda : le PC ne répond pas. Appuyez sur \xEE\x80\x83 pour réessayer.", "");
+    server_is_pc = 0;
     expect(make(RESULT_ALREADY_IN_SYNC, ""), 1, KIND_INFO, "Zelda: already in sync.", "");
 
     if (!result_ok(&(result_t){ .code = RESULT_UPLOADED }) || !result_ok(&(result_t){ .code = RESULT_DOWNLOADED }) ||

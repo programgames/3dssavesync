@@ -4,7 +4,7 @@ The Android app syncs the saves of the emulators on your phone or tablet with yo
 
 - **Systems**: DS, Game Boy, Game Boy Color, GBA, and every 3DS game with a save in Azahar (see [3DS games](#3ds-games)).
 - **Android 7.0 or later.**
-- **Your server must already run** (local server of the PC program, or your Docker server: see the [server guide](guide-server.md)). The app needs its address and its token.
+- **Your server must already run** (local server of the PC program, or your Docker server: see the [server guide](guide-server.md)). The app needs its address and its access code.
 
 ## Install
 
@@ -39,8 +39,8 @@ With `adb`: `adb pull /sdcard/Android/data/io.github.programgames.savesync/files
 
 The first start opens a guided setup: a welcome screen, then three steps. Each step has **Skip** or **Later**; **Settings** > **Start the guided setup** opens it again.
 
-1. **Connect to your server**: on the PC, open the settings page, **Server**, and click **Show the QR code**. On the phone, tap **Scan the PC's QR code** and point the phone at it. No PC settings page at hand (Docker server)? The 3DS shows the same QR code: **SELECT** > **Phone** > **A**. The app fills in the address and token, saves them and tests the connection. The scanner comes from Google Play services: no camera permission, nothing leaves the phone.
-   No QR code (no Google Play services)? Tap **Type the address** and type the server address with its port, for example `192.168.1.20:8080` (the app adds `http://`; type `https://` yourself if your server uses it), and the token. Both are on the PC settings page (**Server** step), or in your Docker `.env`. Then tap **Test the connection**.
+1. **Connect to your server**: on the PC, open the settings page, **Server**, and click **Show the QR code**. On the phone, tap **Scan the PC's QR code** and point the phone at it. No PC settings page at hand (Docker server)? The 3DS shows the same QR code: **SELECT** > **Phone** > **A**. The app fills in the address and access code, saves them and tests the connection. The scanner comes from Google Play services: no camera permission, nothing leaves the phone.
+   No QR code (no Google Play services)? Tap **Type the address** and type the server address with its port, for example `192.168.1.20:8080` (the app adds `http://`; type `https://` yourself if your server uses it), and the access code. Both are on the PC settings page (**Server** step), or in your Docker `.env`. Then tap **Test the connection**.
 2. **Choose your emulator**: the emulators installed on the phone come first, under **Installed on this phone**.
 3. **Choose its folders**: the same screen as in **Emulators** (see below).
 
@@ -48,7 +48,7 @@ Then **Show my games** opens the list. To add another emulator later: **Emulator
 
 Plain `http://` is allowed for a server on your home network. An `https://` address works the same way. The app gives up on a connection after 5 seconds, so a home server that can't be reached (away from home) fails fast.
 
-When you change the server address or the token, the app forgets the last sync of every game, once: a game that is the same on the new server stays **In sync**, a game that differs shows **Conflict** and waits for your choice ([ADR 0032](adr/0032-changement-de-serveur.md)).
+When you change the server address or the access code, the app forgets the last sync of every game, once: a game that is the same on the new server stays **In sync**, a game that differs shows **Conflict** and waits for your choice ([ADR 0032](adr/0032-changement-de-serveur.md)).
 
 **HTTPS with your own certificate.** A home server with a self-signed certificate, or one signed by your own certificate authority, works once its certificate is installed on the phone: copy the certificate file (`.crt` or `.pem`) to the phone, then in the Android settings open **Security** (or **Security and privacy**) > **Encryption and credentials** > **Install a certificate** > **CA certificate**. The menu names change a little between makers. Without it, the app says that the phone doesn't trust the server's certificate. On your home network, the `http://` address of the server works without a certificate.
 
@@ -167,7 +167,7 @@ A ROM hack often keeps the code of its original game: Pokémon Radical Red keeps
 The hack then syncs under its own key on the server. The app makes this key from the ROM file name, with the same rule as the PC program: for example `Radical Red (4.10).gba` always gives `GBA-0EE3`. So the same ROM file name gives the same save on the PC, the 3DS and this phone. To sync the hack with them:
 
 1. On the PC, add the same ROM file in the settings page, **ROM hacks** (or choose **Sync separately** when the PC asks).
-2. On the PC, prepare the 3DS SD card again: it writes the hack to `alias.ini` on the card.
+2. On the PC, click **Pair the 3DS** again with the SD card in the PC: it writes the hack to `alias.ini` on the card.
 
 Keep the same ROM file name on every device: another name gives another key. 3DS games have no ROM hacks: their key is the title ID.
 
@@ -225,7 +225,7 @@ What it never does:
 - It never writes a save or a backup copy on this phone. The only thing it changes on the phone is its record of the last sync, after the server has accepted an upload.
 - It never uploads a save that changed in the last 30 seconds: the emulator may still be writing it. That save waits for the next run.
 
-On Android 13 and later, the app asks for the permission to show notifications when you turn the setting on. A new problem then shows as one notification: a conflict, a refused token, a folder the app can't read. The same problems are not notified again while they stay. A server that can't be reached is never notified: away from home, a server on your home network can't answer, and that is normal. If you refuse the permission, the background upload still works: the problems show only in **Settings**, with **Turn on notifications**, which opens the notification settings of the app. **Settings** always shows the last run: its time, the number of saves uploaded and the problems.
+On Android 13 and later, the app asks for the permission to show notifications when you turn the setting on. A new problem then shows as one notification: a conflict, a refused access code, a folder the app can't read. The same problems are not notified again while they stay. A server that can't be reached is never notified: away from home, a server on your home network can't answer, and that is normal. If you refuse the permission, the background upload still works: the problems show only in **Settings**, with **Turn on notifications**, which opens the notification settings of the app. **Settings** always shows the last run: its time, the number of saves uploaded and the problems.
 
 Battery and data: each run reads the save folders and the server list, and uploads only the saves that changed. It opens again only the ROM files that are new or changed since the last run. Android may run it later than every 15 minutes, for example in battery saver mode or when the app is rarely used. Turn the setting off to stop it.
 

@@ -235,8 +235,8 @@ func selfUpdate(r *Release, exe, goos, goarch string) (string, error) {
 	}
 	// Already done (other window, tab left open): the exe on disk is the release one.
 	if o, err := os.ReadFile(exe); err == nil && validSum(string(s), name, o) {
-		return "", fmt.Errorf(tr("La version %s est déjà installée, depuis une autre fenêtre. Fermez cet onglet et rouvrez le raccourci « 3dssavesync réglages ».\nDétail : %s",
-			"Version %s is already installed from another window. Close this tab and open the \"3dssavesync settings\" shortcut again.\nDetail: %s"), strings.TrimPrefix(r.Tag, "v"), exe)
+		return "", fmt.Errorf(tr("La version %s est déjà installée, depuis une autre fenêtre. Fermez cet onglet et rouvrez le raccourci « 3dssavesync ».\nDétail : %s",
+			"Version %s is already installed from another window. Close this tab and open the \"3dssavesync\" shortcut again.\nDetail: %s"), strings.TrimPrefix(r.Tag, "v"), exe)
 	}
 	o, err := fetch(url, 256<<20)
 	if err != nil {
@@ -324,8 +324,8 @@ func (a *WebSetup) selfUpdateWeb() map[string]any {
 		}
 	}
 	if err := openDetached(exe, withConfig([]string{"setup"}, a.config)); err != nil {
-		lines[0] = fmt.Sprintf(tr("Mise à jour vers %s terminée. Les réglages n'ont pas pu se rouvrir : ouvrez le raccourci « 3dssavesync réglages ».",
-			"Updated to %s. The settings page couldn't reopen. Open the \"3dssavesync settings\" shortcut."), strings.TrimPrefix(r.Tag, "v")) +
+		lines[0] = fmt.Sprintf(tr("Mise à jour vers %s terminée. Les réglages n'ont pas pu se rouvrir : ouvrez le raccourci « 3dssavesync ».",
+			"Updated to %s. The settings page couldn't reopen. Open the \"3dssavesync\" shortcut."), strings.TrimPrefix(r.Tag, "v")) +
 			"\n" + tr("Détail : ", "Detail: ") + err.Error()
 	}
 	a.finish()

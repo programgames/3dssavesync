@@ -14,3 +14,7 @@ A save synced only when the game started through the Launcher (frontend, shortcu
 - Race left: you start an emulator during the few seconds of a Download into its save. The emulator then reads the old file or the new one, never a half-written file (temporary file and rename). If it read the old one, your next save is a Conflict at the next Sync, and nothing is lost.
 - The full pass reads the ROM headers of every configured folder every 15 minutes; with very large collections on a slow disk this costs some I/O. A watch on file changes (instead of a timer) would need a new dependency or per-OS code.
 - macOS has no icon yet (ADR 0022), so no Sync without the Launcher.
+
+## Update: a Version from another device starts the pass
+
+Waiting up to 15 minutes for a Version from the 3DS made the Launcher necessary in practice. The tray process now also reads `GET /saves` at each check (local Server) or every minute (personal Server). A Current version that changed since the last read and is not a Base of this PC starts the full pass at once (`arrived`, `client/watch.go`). The pass itself does not change, so every rule above still holds. The 15-minute pass stays, for a list read that failed.

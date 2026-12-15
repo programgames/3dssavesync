@@ -14,9 +14,9 @@ Only the latest release gets security fixes.
 
 ## What to keep safe
 
-### The token
+### The access code
 
-The token is the server's password. Anyone who has it can read every save on the server and upload new versions. The server never deletes a version, so an old save can always be restored, but treat the token like a password anyway.
+The access code is the server's password. Anyone who has it can read every save on the server and upload new versions. The server never deletes a version, so an old save can always be restored, but treat the access code like a password anyway.
 
 It's stored in:
 
@@ -25,13 +25,13 @@ It's stored in:
 - the private settings of the Android app (other apps can't read them; uninstalling the app deletes them);
 - `.env` next to `docker-compose.yml` on your own server (keep it at `chmod 600`).
 
-Don't post these files in an issue. The settings page never shows a personal server's token. If you think yours leaked on your own server, put a new one in `.env` (`openssl rand -hex 16`), restart the server, and enter it again on the PC, the 3DS and the phone. An empty token is refused: the server doesn't start without one.
+Don't post these files in an issue. The settings page never shows a personal server's access code. If you think yours leaked on your own server, put a new one in `.env` (`openssl rand -hex 16`), restart the server, and enter it again on the PC, the 3DS and the phone. An empty access code is refused: the server doesn't start without one.
 
 ### The local server
 
 The local server built into the PC program speaks plain HTTP. It's meant for your home network only:
 
-- **Never forward its port on your router.** The token would cross the Internet in clear text.
+- **Never forward its port on your router.** The access code would cross the Internet in clear text.
 - On Windows, allow it on **private networks** only when the firewall asks.
 
 To sync away from home, run your own server behind HTTPS instead: see the [server guide](docs/guide-server.md).

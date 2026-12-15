@@ -8,6 +8,10 @@
  * no access point. A short sentence that says what to do. */
 const char *network_text(long status, int wifi, int english);
 
+/* 1: the server is the local server of a PC (an http:// address), so a server that doesn't answer is named "the PC".
+ * Set before each read of the server list and each connection test. */
+extern int server_is_pc;
+
 /* The same for GitHub (update check and download, ADR 0021). */
 const char *github_text(long status, int wifi, int english);
 
