@@ -2,7 +2,7 @@
 
 The 3dssavesync app lists your games with their state, and syncs them with the server.
 
-**When it opens, the app syncs everything**, as **START** does: it uploads what changed on the 3DS, then asks once before the downloads that replace a 3DS save. Conflicts and duplicates are left for you. Hold **B** to stop it: the transfer in progress ends first. To sync only when you press **START**, set `synchro_auto=0` in `config.ini` ([Files on the SD card](#files-on-the-sd-card)).
+**The app can sync everything when it opens**, as **START** does: it uploads what changed on the 3DS, then asks once before the downloads that replace a 3DS save. Conflicts and duplicates are left for you. This is off by default: on a large list it holds the app for minutes. To turn it on, set `synchro_auto=1` in `config.ini` ([Files on the SD card](#files-on-the-sd-card)). Hold **B** to stop it: the transfer in progress ends first.
 
 ![3DS app: game list and details](images/homebrew-en-1.png)
 
@@ -74,7 +74,7 @@ All in `sdmc:/3ds/3dssavesync/`:
 
 | File | Content |
 |---|---|
-| `config.ini` | server, access code, folders, list order, `verifier_maj` (`0`: no daily update check, [Updates](#updates)) and `synchro_auto` (`0`: no sync when the app opens) |
+| `config.ini` | server, access code, folders, list order, `verifier_maj` (`0`: no daily update check, [Updates](#updates)) and `synchro_auto` (`1`: sync all when the app opens) |
 | `base.ini` | the last synced state of each game, and the install date of each 3DS game: a game you install again asks before its new save replaces the server's. It also keeps a fingerprint of the server address and access code (never the access code itself): after you change either, every game that differs from the server asks which one to keep. Do not delete it: without it, every changed game shows a conflict. |
 | `journal.log` | what the app did: each upload, download and restore, with its result. Join it to a bug report. It never holds your server address or access code. It stays small: past 128 KB it becomes `journal.log.1`. |
 | `titres-off.ini` | the 3DS games you turned off, one title ID per line. Every other 3DS game with a save is synced. |

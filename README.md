@@ -92,7 +92,7 @@ The local server works only on your home network, while the PC is on. To sync fr
 ## Everyday use
 
 - **PC**: start your games from your frontend or the shortcuts, as before. Your save is uploaded when you close the emulator.
-- **3DS**: open 3dssavesync before and after you play. It syncs everything when it opens. Press **START** to sync again, or **A** on one game.
+- **3DS**: open 3dssavesync before and after you play. Press **START** to sync everything, or **A** on one game.
 - **Conflict** (you played on both sides): you choose which save to keep. The other one stays in the server history or in a backup copy.
 - **Get back an old version**: open the **3dssavesync** shortcut, go to **Games**, pick the game and the version, and click **Restore this version** (or run `3dssavesync restore`). Each device gets it at its next sync, after a backup.
 - **No network after a game on the PC**: the save stays on the PC and is uploaded the next time you start any game.
@@ -123,7 +123,7 @@ Native 3DS games: the 8 Pokémon games (X to Ultra Moon) sync their raw `main` f
 
 ## Limits and good to know
 
-- **No background sync on the 3DS.** The 3DS app syncs only while it is open: when it opens, and when you press **START** or **A**.
+- **No background sync on the 3DS.** The 3DS app syncs only while it is open, when you press **START** or **A**.
 - **PC**: a game syncs when it starts through 3dssavesync and when its emulator closes. With the [icon near the clock](docs/guide-pc.md#the-icon-near-the-clock) (Windows, Linux), the PC also syncs when you close an emulator you opened yourself, and gets a save from the 3DS in under a minute while the emulator is closed. macOS has no icon yet.
 - **Android**: the app syncs when you open it and tap **Sync all**, or a game's action. It can upload in the background (off by default), but it never downloads in the background ([Android guide](docs/guide-android.md#background-upload)).
 - **The local server on the PC works only on your home network**, while the PC is on. To sync from anywhere, run [your own server](docs/guide-server.md).

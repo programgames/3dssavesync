@@ -4,6 +4,12 @@ What changed in each release, for people who use 3dssavesync. The format follows
 
 ## [Unreleased]
 
+## [3.16.1] - 2026-12-15
+
+### Changed
+
+- **3DS: the sync when the app opens is now off by default.** On a large list it held the app for minutes, with no button answering, before its question. **START** syncs everything as before, and **B** held stops it between two games. To sync when the app opens, set `synchro_auto=1` in `sdmc:/3ds/3dssavesync/config.ini`.
+
 ## [3.16.0] - 2026-12-15
 
 ### Added
@@ -297,7 +303,8 @@ First release under the name 3dssavesync.
 - A local server built into the PC program, or your own Docker server with automatic HTTPS.
 - A 3DS app for DS, Game Boy, GBA and native 3DS games, in French and English.
 
-[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.16.0...HEAD
+[Unreleased]: https://github.com/programgames/3dssavesync/compare/v3.16.1...HEAD
+[3.16.1]: https://github.com/programgames/3dssavesync/compare/v3.16.0...v3.16.1
 [3.16.0]: https://github.com/programgames/3dssavesync/compare/v3.15.0...v3.16.0
 [3.15.0]: https://github.com/programgames/3dssavesync/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/programgames/3dssavesync/compare/v3.13.2...v3.14.0

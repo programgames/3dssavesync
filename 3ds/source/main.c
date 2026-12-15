@@ -2797,7 +2797,7 @@ int main(int argc, char **argv)
     if (!should_quit) refresh();
     show_alert();
     if (!should_quit && cfg.check_update) update_check_if_due(); /* verifier_maj=0: GitHub only on A, Version line */
-    /* Sync all at start (synchro_auto=0: only on START): the Uploads, then the usual question before a Download replaces
+    /* Sync all at start (only with synchro_auto=1: it holds the app for minutes on a large list): the Uploads, then the usual question before a Download replaces
      * a 3DS save. Not over a message of the start (settings taken over, failed connection test): START does it then. */
     if (!should_quit && cfg.auto_sync && server_read && !message[0]) sync_all();
     while (!should_quit && aptMainLoop()) {
